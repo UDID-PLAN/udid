@@ -1,0 +1,26 @@
+{
+  "no": 1,
+  "title": "배포 변경사항 반영 (커뮤니티 등) 및 테스트·리뷰",
+  "requestedAt": "2026.12.08",
+  "project": "믹스캔버스",
+  "status": "대기",
+  "content": "* 이따가 믹스캔버스 배포할건대 점심먹고 변경된 부분으로 커뮤니티랑 수정해야하는것들 수정 반영좀 해줘유~\n* 그리고 다른 업무들 하면서 테스트 및 리뷰 진행해요 그리고 계정알려주면 크레딧 넣어줄게\n* 지금 상세페이지 생성하는데 드는 크레딧 비용만 결정전이에요 이거만 참고해요\n* 그냥 크레딧만 30 / 100 / 300 으로 변경할게요 나머진 같습니다.",
+  "flow": "https://flow.team/l/cPrlc",
+  "qa": "",
+  "references": [
+    {
+      "label": "자료 1 · 믹스캔버스 변경사항",
+      "url": "https://drive.google.com/file/d/1DfMFSjj9IkObffi30icYZkUFrj1PQcBL/view?usp=drive_link"
+    }
+  ],
+  "materials": [
+    {
+      "kind": "기타",
+      "label": "믹스캔버스_변경사항.html",
+      "url": "https://drive.google.com/file/d/1DfMFSjj9IkObffi30icYZkUFrj1PQcBL/view?usp=drive_link"
+    }
+  ],
+  "planLinks": [],
+  "note": "",
+  "versions": []
+}

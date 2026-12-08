@@ -1,0 +1,48 @@
+{
+  "commonLinks": [
+    {
+      "label": "기획요청서",
+      "url": "https://docs.google.com/spreadsheets/d/1B1NgjIIQs2lkCBln944Es0jIcsP68F-7nK7PYm4Lrrc/edit?usp=sharing"
+    },
+    {
+      "label": "믹스캔버스 대시보드",
+      "url": "https://mixcanvas.ai/user/design/create"
+    },
+    {
+      "label": "믹스캔버스 드라이브",
+      "url": "https://drive.google.com/drive/folders/14P52hd-mXAZyfEky8lffISphIcHqRlZT?usp=drive_link"
+    }
+  ],
+  "projectTags": [
+    {
+      "name": "믹스캔버스",
+      "tone": "violet"
+    }
+  ],
+  "statuses": [
+    {
+      "name": "대기",
+      "tone": "mute"
+    },
+    {
+      "name": "보류",
+      "tone": "gray"
+    },
+    {
+      "name": "기획진행",
+      "tone": "blue"
+    },
+    {
+      "name": "기획완료",
+      "tone": "ink"
+    },
+    {
+      "name": "개발진행",
+      "tone": "violet"
+    },
+    {
+      "name": "개발완료",
+      "tone": "gray"
+    }
+  ]
+}
