@@ -17,6 +17,10 @@
     {
       "name": "믹스캔버스",
       "tone": "violet"
+    },
+    {
+      "name": "팬톡",
+      "tone": "cyan"
     }
   ],
   "statuses": [

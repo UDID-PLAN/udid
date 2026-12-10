@@ -92,7 +92,7 @@ Vercel DESIGN.md의 색상 토큰만 사용하며, 규칙은 `src/doc.css` 상�
 - 태그는 soft 배경 + 진한 글자색이며, red만 흰 배경 + error 테두리입니다.
 - 그라데이션, pink·magenta는 사용하지 않습니다.
 
-현재 프로젝트 태그: 믹스캔버스 = violet. 새 서비스가 접수되면 `site.json`에 추가합니다.
+현재 프로젝트 태그: 믹스캔버스 = violet, 팬톡 = cyan. 새 서비스가 접수되면 `site.json`에 추가합니다.
 
 ## 진행상태 · 정렬 · 필터
 
