@@ -41,6 +41,10 @@
     {
       "name": "팬톡",
       "tone": "cyan"
+    },
+    {
+      "name": "페이앱",
+      "tone": "amber"
     }
   ],
   "statuses": [
