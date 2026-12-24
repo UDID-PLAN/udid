@@ -22,15 +22,5 @@
   ],
   "planLinks": [],
   "note": "",
-  "versions": [
-    {
-      "version": "v1.0",
-      "date": "2026-12-15",
-      "reason": "배포 후 공개 안내 점검",
-      "changes": "공지·FAQ 수정 문구 및 기능별 QA 시나리오 작성",
-      "summary": "국문 공개 화면 대조 및 콘텐츠 수정안 · 기능 검증 기준",
-      "author": "기획팀",
-      "reviewer": "-"
-    }
-  ]
+  "versions": []
 }
