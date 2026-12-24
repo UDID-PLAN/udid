@@ -71,7 +71,7 @@ udid/
 | xs | 96px | 진행상태, 플로우 |
 | sm | 120px | 요청일 |
 | md | 160px | 프로젝트(태그), 제목, 기획서(샘플·버전 버튼), 기획 추출 |
-| lg | 192px | 비고(관련 자료 링크) |
+| lg | 192px | 비고(관련 자료 링크 — `references[].group`이 있으면 묶음별 토글로 접힘) |
 | fluid | 남는 폭 (최소 240px) | 내용 |
 
 프로젝트 태그 색상은 `site.json`의 `projectTags`에서 이름별로 지정합니다. (blue / amber / violet / cyan / red, 미지정은 neutral)

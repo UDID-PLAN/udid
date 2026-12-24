@@ -281,6 +281,14 @@ details > summary { cursor: pointer; margin-top: var(--sp-2); color: var(--body)
 .reflist.split li { margin: 0; }
 .reflist.split li + li { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: var(--bw) solid var(--hairline); }
 .reflist li .cell-content { margin-top: var(--sp-1); }
+.refgroup { margin: 0 0 var(--sp-1); }
+.refgroup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--sp-1); }
+.refgroup > summary::-webkit-details-marker { display: none; }
+.refgroup > summary::before { content: "▶"; flex: none; font-size: var(--fs-xs); color: var(--faint); }
+.refgroup[open] > summary::before { content: "▼"; }
+.refgroup .count { color: var(--faint); font-size: var(--fs-xs); }
+.refgroup > .reflist { margin: var(--sp-1) 0 0 var(--sp-4); }
+.reflist + .refgroup { margin-top: var(--sp-2); }
 
 /* 필터 */
 .filters { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -611,7 +619,7 @@ a.link-btn { text-decoration: none; color: inherit; }
 - 정산 불가·보증보험 단계 화면 기획</div></details></td>
   <td class="nowrap"><a href="https://flow.team/l/c1qgN" target="_blank" rel="noopener noreferrer">플로우</a></td>
   <td><span class="mute">작성 전</span></td>
-  <td><ul class="reflist"><li><a href="https://payapp.fantalk.im/erp/sellers" target="_blank" rel="noopener noreferrer">페이앱 운영센터 ERP</a></li></ul></td>
+  <td><ul class="reflist"><li><a href="https://payapp.fantalk.im/erp/sellers" target="_blank" rel="noopener noreferrer">페이앱 운영센터 ERP</a></li></ul><details class="refgroup"><summary>운영센터 자료 <span class="count">4</span></summary><ul class="reflist"><li><a href="https://drive.google.com/file/d/1MEdzJUf4xrhj9P_pcloDhcPRBL4G6OIK/view?usp=drive_link" target="_blank" rel="noopener noreferrer">판매자 업무 기획 점검 (12/24)</a></li><li><a href="https://drive.google.com/file/d/1IVejTm9s6BHNMkSXyFYN4R4Z0VdZ9o_1/view?usp=drive_link" target="_blank" rel="noopener noreferrer">판매자 업무 상태 다이어그램 (12/24)</a></li><li><a href="https://drive.google.com/file/d/1bK39Sa-leAL71taONZSsT0UgmCvT58vT/view?usp=drive_link" target="_blank" rel="noopener noreferrer">운영자 매뉴얼 (12/23)</a></li><li><a href="https://drive.google.com/file/d/1aX5YmoBbA-JN-yQmaKIXL5ruXf55T46o/view?usp=drive_link" target="_blank" rel="noopener noreferrer">운영자 매뉴얼 요약 (12/23)</a></li></ul></details></td>
   <td><div class="vbtns vbtns-extract"><span class="btn disabled" title="내려받을 HTML 기획서가 없습니다">기획 추출</span></div></td></tr>
 <tr data-status="대기" data-project="팬톡" data-q="4 팬톡 지식 트리 기반 상담 흐름 및 ui 기획 [00:02] 그리고 아까 내가 카톡에 써놓은 것처럼 채널톡 형태로 지식 db를 등록하면 자동으로 그걸 만들어주는 걸로 ui를 만들 거야.
 [00:52] 룰 베이스를 기본적으로 쓸데없는 것까지 ar을 하면 비용이 너무 많이 들어가니까 네 그냥 지식으로 판단되는 아주 심플한 것들은 그냥 룰 베이스로 고객들이 선택해서 보고 나가는 게 제일 효율적이긴 하거든. ai를 쓸 때마다 돈이 나가는 거니까 고객 입장에선 부담이야.

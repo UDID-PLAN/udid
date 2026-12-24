@@ -11,6 +11,26 @@
     {
       "label": "페이앱 운영센터 ERP",
       "url": "https://payapp.fantalk.im/erp/sellers"
+    },
+    {
+      "label": "판매자 업무 기획 점검 (12/24)",
+      "url": "https://drive.google.com/file/d/1MEdzJUf4xrhj9P_pcloDhcPRBL4G6OIK/view?usp=drive_link",
+      "group": "운영센터 자료"
+    },
+    {
+      "label": "판매자 업무 상태 다이어그램 (12/24)",
+      "url": "https://drive.google.com/file/d/1IVejTm9s6BHNMkSXyFYN4R4Z0VdZ9o_1/view?usp=drive_link",
+      "group": "운영센터 자료"
+    },
+    {
+      "label": "운영자 매뉴얼 (12/23)",
+      "url": "https://drive.google.com/file/d/1bK39Sa-leAL71taONZSsT0UgmCvT58vT/view?usp=drive_link",
+      "group": "운영센터 자료"
+    },
+    {
+      "label": "운영자 매뉴얼 요약 (12/23)",
+      "url": "https://drive.google.com/file/d/1aX5YmoBbA-JN-yQmaKIXL5ruXf55T46o/view?usp=drive_link",
+      "group": "운영센터 자료"
     }
   ],
   "materials": [
