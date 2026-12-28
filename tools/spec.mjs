@@ -293,6 +293,12 @@ $('.original-view').forEach(function(b){b.addEventListener('click',function(){va
 $('[data-try-html]').forEach(function(b){b.addEventListener('click',function(){window.open(blobUrl('data:text/html;charset=utf-8;base64,'+b.getAttribute('data-try-html'),'text/html;charset=utf-8'),'_blank','noopener');});});
 // 2차 탭: 방향키·Home·End로 이동
 $('.tabs.sub').forEach(function(strip){var tabs=$('[data-sheet-btn]',strip);strip.setAttribute('role','tablist');tabs.forEach(function(t,i){t.setAttribute('role','tab');t.addEventListener('keydown',function(e){var d={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];if(d===undefined)return;e.preventDefault();tabs[d].focus();tabs[d].click();});});});
+// 주소 앵커: #시트 또는 #시트/상태. 1차·2차 탭과 상태 칩을 옮길 때마다 주소를 바꾸고, 새로고침·링크 공유 시 같은 화면을 연다
+var SYNC=false;
+function curHash(){var sh=$('.spec-chapter.on .spec-sheet.on')[0];if(!sh)return'';var h=sh.getAttribute('data-sheet'),all=$('[data-state-btn]',sh),a=$('[data-state-btn].active',sh)[0];return'#'+encodeURIComponent(h)+(a&&a!==all[0]?'/'+encodeURIComponent(a.getAttribute('data-state-btn')):'');}
+function openHash(){var p=location.hash.slice(1).split('/').map(decodeURIComponent);if(!p[0])return;var sh=$('.spec-sheet').filter(function(s){return s.getAttribute('data-sheet')===p[0];})[0];if(!sh)return;SYNC=true;var ch=sh.closest('.spec-chapter');$('[data-chapter-btn="'+ch.getAttribute('data-chapter')+'"]')[0].click();$('[data-sheet-btn]',ch).forEach(function(b){if(b.getAttribute('data-sheet-btn')===p[0])b.click();});var sb=$('[data-state-btn]',sh),t=sb.filter(function(b){return b.getAttribute('data-state-btn')===p[1];})[0]||sb[0];if(t)t.click();SYNC=false;}
+document.addEventListener('click',function(e){if(SYNC||!e.target.closest('[data-chapter-btn],[data-sheet-btn],[data-state-btn],[data-dev-btn],[data-go-sheet],[data-opens]'))return;setTimeout(function(){var h=curHash();if(h&&h!==location.hash)history.replaceState(null,'',h);},0);},true);
+window.addEventListener('hashchange',openHash);openHash();
 })();`;
   return { nav, body, script };
 }
