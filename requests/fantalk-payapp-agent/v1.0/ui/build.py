@@ -24,7 +24,7 @@ D = {x['k']: x for x in [
  S('X',22,'안*정','경기 수원시 광교로','2026-12-26','서명대기',WT,'서명대기',NO,B4,sale='42,000원'),
  S('A',1,'홍*동','서울 강남구 테헤란로','2026-12-18','서류확인',RV,'판독불가',NO,B4,memo='통장 예금주 확인 중',by='담당자B · 2026-12-28 09:42'),
  S('E',5,'최*진','충남 천안시 불당로','2026-12-11','서류확인',RV,'정보불일치',NO,B4,sale='118,000원',memo='사업자번호 다시 확인',by='담당자B · 2026-12-27 14:25'),
- S('N',13,'배*린','서울 영등포구 여의대로','2026-12-20','서류확인',WT,'파일재요청',NO,B4,memo='통장 사본 다시 요청함',by='담당자B · 2026-12-27 11:10'),
+ S('N',13,'배*린','서울 영등포구 여의대로','2026-12-20','서류확인',WT,'서류재요청',NO,B4,memo='통장 사본 다시 요청함',by='담당자B · 2026-12-27 11:10'),
  S('M',12,'문*석','대구 수성구 달구벌대로','2026-12-27','서류확인',AU,'AI서류검사',NO,B4),
  S('F',6,'정*우','경기 성남시 판교로','2026-12-15','업종심사',RV,'업종확인',NO,B4,memo='환불 기준 확인 필요',by='담당자A · 2026-12-27 15:02'),
  S('C',3,'이*영','서울 은평구 은평로','2026-12-16','업종심사',AP,'',NO,B4),
@@ -33,7 +33,7 @@ D = {x['k']: x for x in [
  S('J',9,'강*수','부산 해운대구 센텀로','2026-12-20','보증보험',WT,'동의대기',NO,B4,'가입필요','5,000만 원','',memo='조건 협의 완료',by='담당자A · 2026-12-28 10:05'),
  S('Y',17,'구*민','서울 강동구 천호대로','2026-12-12','보증보험',AU,'SGI심사중',NO,B4,'가입필요','3,000만 원'),
  S('Z',40,'하*연','대전 서구 둔산로','2026-12-10','보증보험',RV,'SGI보완요청',NO,B4,'가입필요','2,000만 원'),
- S('G',7,'오*정','대전 유성구 대학로','2025-08-29','심사완료',RV,'한도초과',NO,'보증보험가입필요','가입필요','1,000만 원','2027-08-30','14,200,000원','2,000만 원으로 협의','담당자C · 2026-12-28 09:40'),
+ S('G',7,'오*정','대전 유성구 대학로','2026-03-11','심사완료',RV,'한도초과',NO,'보증보험가입필요','가입필요','1,000만 원','2027-08-30','14,200,000원','2,000만 원으로 협의','담당자C · 2026-12-28 09:40'),
  S('H',8,'윤*호','인천 남동구 인하로','2026-10-17','심사완료',RV,'기준초과',OK,'','가입필요','','','7,200,000원','금액 안내함','담당자C · 2026-12-27 17:09'),
  S('B',2,'김*수','서울 서초구 서초대로','2026-01-19','심사완료',RV,'갱신확인',OK,'','만료예정','1,000만 원','2027-01-20','5,310,000원','1월 초 연락 예정','담당자C · 2026-12-26 13:30'),
  S('P',14,'조*현','전북 전주시 효자로','2025-12-19','심사완료',RV,'갱신확인',OK,'','기간만료','1,000만 원','2026-12-20','1,310,000원','갱신 의사 확인 중','담당자C · 2026-12-24 10:00'),
@@ -47,18 +47,18 @@ def fill(keys, stage, st, why, ok=NO, okwhy=B4, ym='2026-12', n=14, **kw):
     keys = list(keys)
     while len(keys) < n:
         i = 23 + len(D); k = str(i)
-        D[k] = S(k, i, SURN[i % len(SURN)] + '*' + SURN[(i*5) % len(SURN)], AD[i % 6], f'{ym}-{26-i%14:02d}', stage, st, why, ok, okwhy, **kw); keys.append(k)
+        D[k] = S(k, i, SURN[i % len(SURN)] + '*' + SURN[(i*5) % len(SURN)], AD[i % 6], f'{ym}-{13-i%12:02d}', stage, st, why, ok, okwhy, **kw); keys.append(k)
     return keys
 def cell(a, sub=''): return f'<span class="e">{a or "-"}</span>' + (f'<span class="sub">{sub}</span>' if sub else '')
 # 폭은 디자인시스템 표 토큰(xs 96 · sm 120 · md 160)만 쓰고 최근메모가 남는 폭을 채운다
-COLS = [('판매자','sm'),('사업자정보','md'),('연락처 / 주소','md'),('가입일',100),('진행단계',84),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('최근메모','')]
+COLS = [('판매자','sm'),('사업자정보','md'),('연락처 / 주소','md'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('최근메모','')]
 # 컬럼 설정에서 추가할 수 있는 항목
-EX = [('구분',110),('이메일',190),('최근 접속일',120),('계약서 접수일시',150),('정산 계좌',200)]
+EX = [('구분','xs'),('이메일','md'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 계좌','lg')]
 def grid(keys, m=None, sel=None, allc=False):
-    COL = [(n, {'xs':96,'sm':120,'md':160}.get(w, w) or 180) for n, w in COLS] + EX if allc else COLS
-    m = m or {}; h = (f'<table class="stk" style="width:{sum(w for _, w in COL)}px">' if allc else '<table>') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
+    COL = [(n, w or 'lg') for n, w in COLS] + EX if allc else COLS
+    m = m or {}; h = (f'<table class="stk" style="width:{sum(dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else '<table>') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
     if sel is not None: h += '<th><span class="ck"></span></th>'
-    h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}</th>' for n, _ in COL) + '</tr></thead><tbody>'
+    h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}{" ↓" if n=="가입일" else ""}</th>' for n, _ in COL) + '</tr></thead><tbody>'
     def td(k, f, inner, cls=''):
         n = m.get(f + ':' + k); return M(n, inner, 'td', cls) if n else f'<td class="{cls}">{inner}</td>'
     for k in keys:
@@ -78,6 +78,7 @@ def pills(on, *a, off=()): return ''.join(f'<span class="pill{" off" if off=="*"
 def shell(main, over=''): return f'''<div class="fit"><div class="app"><div class="top"><b>페이앱 운영센터</b><span class="btn">페이앱 ▾</span><span class="sp"></span><span>담당자A</span><span class="btn">로그아웃</span></div><div class="wrap"><div class="lnb"><div class="on">판매자통합관리</div><div>입금취소관리</div><div>문의</div><div>현황</div><div>설정</div></div><div class="main">{main}</div></div>{over}</div></div>'''
 def lst(tab, keys, m=None, sel=None, note=False, over='', pop='', allc=False):
     """목록 화면. m: {부위 이름: 번호}"""
+    keys = sorted(keys, key=lambda k: D[k]["joined"], reverse=True)
     m = m or {}; q = lambda k, h, cls='', st='': M(m[k], h, 'div', cls, st) if k in m else f'<div class="{cls}" style="{st}">{h}</div>'
     tabs = ''.join(f'<span class="t{" on" if t==tab else ""}">{t}{f"<span class=cnt>{n}</span>" if n else ""}</span>' for t, n in TABS)
     f1 = q('date', '<span class="l">가입일</span><span class="inp ph" style="width:116px">시작일</span>~<span class="inp ph" style="width:116px">종료일</span>' + ''.join(f'<span class="btn">{x}</span>' for x in ['당일','3일','일주일','1개월','2개월','3개월','6개월']), 'g')
@@ -85,18 +86,21 @@ def lst(tab, keys, m=None, sel=None, note=False, over='', pop='', allc=False):
     f3 = q('ok', '<span class="l a">정산여부</span>' + pills('전체', OK, NO, off=OFF[tab][1]), 'g')
     f4 = q('ins', '<span class="l">보증보험상태</span>' + pills('전체', *INS, off=OFF[tab][2]), 'g')
     f5 = q('q', '<span class="l">검색어</span><span class="inp ph" style="width:360px">판매자명, 아이디, 전화번호, 등록번호</span><span class="btn p">검색</span><span class="btn">초기화</span>', 'g')
-    n = q('note', '<b>판매자미확인 3건</b><span>어느 판매자의 계약서인지 확인이 필요합니다.</span><span class="sp"></span><span class="btn">판매자 지정</span>', 'note') if note else ''
+    n = q('note', '<b>판매자미확인 3건</b><span>어느 판매자의 서류인지 확인이 필요합니다.</span><span class="sp"></span><span class="btn">판매자 지정</span>', 'note') if note else ''
     if sel is None: left = f'<span>총 <b>{TOT[tab] if keys else 0}</b>명</span>'
     else: left = q('sel', f'<span>선택 <b style="color:var(--link-deep)">{len(sel)}</b> / 총 <b>{TOT[tab]}</b>명</span><span class="btn p">선택승인</span>', 'g')
     bar = f'<div class="bar">{left}<span class="sp"></span>{q("size", "50개 보기 ▾", "btn")}<div style="position:relative">{q("col", "컬럼 설정", "btn")}{pop}</div></div>'
-    return shell(f'<div class="tabs">{q("tabs", tabs, "g", "gap:32px")}<span class="sp"></span>{q("add", "계약서 수동등록", "btn b")}</div><div class="find"><div class="r">{f1}</div><div class="r">{f2}{f3}</div><div class="r">{f4}</div><div class="r">{f5}</div></div>{n}{bar}<div class="scr">{grid(keys, m, sel, allc) if keys else "<div class=none>" + M(m["none"], "데이터가 없습니다.", "span") + "</div>"}</div>{q("page", "<span>‹</span><span class=on>1</span>" + ("<span>2</span><span>3</span>" if keys else "") + "<span>›</span>", "pg")}', over)
+    return shell(f'<div class="tabs">{q("tabs", tabs, "g", "gap:32px")}<span class="sp"></span>{q("add", "서류 수동등록", "btn b")}</div><div class="find"><div class="r">{f1}</div><div class="r">{f2}{f3}</div><div class="r">{f4}</div><div class="r">{f5}</div></div>{n}{bar}<div class="scr">{grid(keys, m, sel, allc) if keys else "<div class=none>" + M(m["none"], "데이터가 없습니다.", "span") + "</div>"}</div>{q("page", "<span>‹</span><span class=on>1</span>" + ("<span>2</span><span>3</span>" if keys else "") + "<span>›</span>", "pg")}', over)
 BIG, SUB = 1200, 560  # 모달 폭은 두 가지만 쓴다 (알림 360은 .al)
 def pop(title, body, foot, w=SUB, cls=''): return f'<div class="dim"><div class="pop {cls}" style="width:{w}px"><div class="hd">{title}<span class="sp"></span><span class="cl">✕</span></div><div class="bd">{body}</div><div class="ft">{foot}</div></div></div>'
 def alert(t, n1=1, n2=2, btn='확인'): return f'<div class="dim"><div class="pop al">{M(n1, t, "div", "tx")}<div class="ft">{b("취소","w")}{b(btn,"p w",n2)}</div></div></div>'
-# 모달 안의 표는 컬럼명마다 폭이 정해져 있다. 여기 없는 컬럼은 남는 폭을 나눠 쓴다. 처리자·일시는 항상 오른쪽 끝에 둔다
-CW = {'':44,'회차':56,'제출 횟수':84,'확인':92,'열기':76,'구분':120,'항목':88,'방법':100,'접수 경로':100,'결과':96,'검사결과':96,'사용여부':88,'수수료':88,'RISK':88,'정산일':88,'진행단계':96,'판매자':100,'등록번호':120,'전화번호':126,'보증금액':130,'보증기간':96,'만료일':116,'변경 전':110,'변경 후':110,'처리결과':96,'처리자':88,'일시':148,'접수일시':148,'발송일시':148,'확인일시':148,'처리일시':148}
+# 모든 표는 디자인시스템 컬럼 토큰만 쓴다. 여기 없는 컬럼(내용·사유 등)은 남는 폭을 나눠 쓴다. 처리자·일시는 항상 오른쪽 끝에 둔다
+CW = {t: w for w, l in dict(
+  xs='확인 열기 항목 방법 결과 검사결과 처리결과 처리자 사용여부 수수료 RISK 정산일 진행단계 판매자 보증기간 만료일 접수_경로 제출_횟수',
+  sm='구분 등록번호 전화번호 보증금액 변경_전 변경_후 지정할_판매자',
+  md='일시 접수일시 발송일시 확인일시 처리일시').items() for t in l.replace(' ', '|').replace('_', ' ').split('|')}
 def tb(heads, rows, tight=True, on=None):
-    h = f'<table class="{"tight" if tight else ""}"><colgroup>' + ''.join(f'<col style="{f"width:{CW[t]}px" if t in CW else ""}">' for t in heads) + '</colgroup><thead><tr>' + ''.join(f'<th>{t}</th>' for t in heads) + '</tr></thead><tbody>'
+    h = f'<table class="{"tight" if tight else ""}"><colgroup>' + ''.join(f'<col style="{"width:44px" if not t else f"width:var(--col-{CW[t]})" if t in CW else ""}">' for t in heads) + '</colgroup><thead><tr>' + ''.join(f'<th>{t}</th>' for t in heads) + '</tr></thead><tbody>'
     return h + (''.join(f'<tr class="{"on" if i==on else ""}">' + ''.join(f'<td>{x or "-"}</td>' for x in r) + '</tr>' for i, r in enumerate(rows)) or f'<tr><td colspan="{len(heads)}" style="height:80px;text-align:center;color:var(--body)">데이터가 없습니다.</td></tr>') + '</tbody></table>'
 def box(heads, rows, on=None): return f'<div class="box">{tb(heads, rows, on=on)}</div>'
 def kv(*p, one=False, k3=False): return f'<div class="kv{" o1" if one else " o3" if k3 else ""}">' + ''.join(f'<div>{k}</div><div>{v or "-"}</div>' for k, v in p) + '</div>'
@@ -117,13 +121,14 @@ def det(k, tab, body, over='', m=None, act='', cls=''):
     return lst(r['stage'], KEYS[r['stage']], sel=[] if r['stage']=='업종심사' else None, over=modal + over)
 def acts(names, on=()): return ''.join(b(t, 'off' if t not in on else 'p' if i==len(names)-1 else '') for i, t in enumerate(names))
 KEYS = {'서명대기': fill('WUVX','서명대기',WT,'서명대기'), '서류확인': fill('EANM','서류확인',AU,'AI서류검사'), '업종심사': fill('KFCL','업종심사',AU,'AI업종조사'),
- '보증보험': fill('ZHGJYBP','심사완료',RV,'갱신확인',ok=OK,okwhy='',ym='2026-01',ins='만료예정',amt='1,000만 원',exp='2027-01-25',sale='3,240,000원'), '심사완료': fill('BDQGPRT','심사완료','','',ok=OK,okwhy='',ym='2026-03',sale='1,870,000원')}
+ '보증보험': fill('ZHGJYBP','심사완료',RV,'갱신확인',ok=OK,okwhy='',ym='2025-11',ins='만료예정',amt='1,000만 원',exp='2027-01-25',sale='3,240,000원'), '심사완료': fill('BDQGPRT','심사완료','','',ok=OK,okwhy='',ym='2025-10',sale='1,870,000원')}
 P = {}
 def A(n, t, *l, **k): return dict(n=n, title=t, lines=list(l), **k)
 def go(t, sheet, state=None, label='화면 보기'): return dict(t=t + ' ', go=dict(sheet=sheet, label=label, **({'state': state} if state else {})))
-def SCR(id, label, html, *an, fit=W, modal=False, alarm=False):
-    P[id] = html; x = dict(icon='modal') if modal else dict(group='알림') if alarm else {}
+def SCR(id, label, html, *an, fit=W, modal=False, alarm=False, of=None):
+    P[id] = html; x = dict(icon='modal') if modal else dict(group='알림') if alarm else dict(caseOf=of) if of else {}
     return dict(id=id, label=label, **x, html=f'pages/{id}.html', css='ui/pages.css', fit=fit, annotations=list(an))
+def CS(n, t, cases, *l): return dict(A(n, t, *l), cases=[dict(label=x, **(dict(state=y) if y else {})) for x, y in cases])
 Q = lambda k, v: dict(k=k, v=v)
 def sheet(id, tab, title, path, icon, pc=None, mobile=None, **bl):
     dv = {}
@@ -134,22 +139,22 @@ def sheet(id, tab, title, path, icon, pc=None, mobile=None, **bl):
 CN = [x for x, _ in COLS]
 colpop = '<div class="cs"><div class="hh">컬럼 설정</div>' + M(2, ''.join(f'<div><span class="ck {"y" if t in CN else ""}">{"✓" if t in CN else ""}</span>{t}<span class="h">⠿</span></div>' for t in CN + [x for x, _ in EX]), 'div', 'li') + M(3, '<span class="btn">기본값으로</span><span class="btn p">적용</span>', 'div', 'ff') + '</div>'
 sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','grid',[
- SCR('all','전체', lst('전체', list('VAFJGBPDRQTUEH'), {'tabs':1,'date':2,'st':3,'ok':4,'ins':5,'q':6,'note':7,'size':8,'col':9,'name:A':10,'st:J':11,'ok:G':12,'ins:B':13,'memo:F':14,'add':15,'page':16}, note=True),
+ SCR('all','전체', lst('전체', list('UJAFHGBPDQ'), {'tabs':1,'date':2,'st':3,'ok':4,'ins':5,'q':6,'note':7,'size':8,'col':9,'name:A':10,'st:J':11,'ok:G':12,'ins:B':13,'memo:F':14,'add':15,'page':16}, note=True),
   A(1,'단계 탭','누르면 해당 단계의 판매자만 표시합니다. 검색 조건과 컬럼은 모든 탭이 같습니다.','숫자: 해당 탭에서 담당자가 처리할 건수(검토필요 + 승인대기)'),
   A(2,'가입일','시작일과 종료일을 선택하거나 기간 버튼을 누릅니다. 기간 버튼은 오늘을 종료일로 합니다.','기본값: 전체 기간'),
   A(3,'처리상태','전체 / 검토필요 / 승인대기 / 회신대기 / 자동처리중','여러 개 선택할 수 있습니다. 전체를 누르면 나머지 선택을 해제합니다.'),
   A(4,'정산여부','전체 / 정산가능 / 정산불가'),
   A(5,'보증보험상태','전체 / 가입필요 / 만료예정 / 기간만료 / 가입완료'),
-  A(6,'검색어','판매자명, 아이디, 전화번호, 등록번호로 검색합니다.','초기화: 모든 검색 조건을 기본값으로 되돌립니다.'),
-  A(7,'판매자미확인','누구의 계약서인지 자동으로 찾지 못한 건수입니다. 전체와 서류확인 탭에 표시하고 0건이면 숨깁니다.',go('버튼 - 판매자 지정:','sl-assign')),
+  CS(6,'검색어',[('검색 결과',None),('데이터 없음','empty')],'판매자명, 아이디, 전화번호, 등록번호로 검색합니다.','초기화: 모든 검색 조건을 기본값으로 되돌립니다.'),
+  A(7,'판매자미확인','누구의 서류인지 자동으로 찾지 못한 건수입니다. 전체와 서류확인 탭에 표시하고 0건이면 숨깁니다.',go('버튼 - 판매자 지정:','sl-assign')),
   A(8,'목록 개수','10 / 30 / 50 / 100개 보기. 기본값: 50개'),
-  A(9,'버튼 - 컬럼 설정',go('표시할 컬럼과 순서를 바꿉니다.','sl-list','col')),
+  CS(9,'버튼 - 컬럼 설정',[('기본 컬럼',None),('전체 컬럼 적용','colall')],go('표시할 컬럼과 순서를 바꿉니다.','sl-list','col')),
   A(10,'판매자',go('누르면 판매자 상세를 엽니다.','sd-info')),
   A(11,'처리상태','아랫줄 사유는 시스템이 자동으로 표시합니다. 처리할 일이 없으면 하이픈(-)으로 표시합니다.'),
   A(12,'정산여부','정산불가는 아랫줄에 사유를 표시합니다. 심사가 끝나지 않으면 심사미완료입니다.'),
   A(13,'보증보험상태','아랫줄에 보증금액과 만료일을 표시합니다.','보증보험이 필요 없는 판매자는 하이픈(-)으로 표시합니다.'),
   A(14,'최근메모',go('마지막 메모 1건과 작성일시를 표시합니다. 누르면 메모·이력을 엽니다.','sd-memo')),
-  A(15,'버튼 - 계약서 수동등록',go('자동으로 접수되지 않은 계약서를 등록합니다.','sl-register')),
+  A(15,'버튼 - 서류 수동등록',go('자동으로 접수되지 않은 서류를 등록합니다.','sl-register')),
   A(16,'페이지 이동','하단에 고정합니다. 목록은 컬럼명을 고정한 채 안에서 스크롤합니다.')),
  SCR('sign','서명대기', lst('서명대기', KEYS['서명대기'], {'st':4,'st:U':1,'st:V':2,'st:W':3}),
   A(1,'발송실패',go('계약서가 나가지 않은 판매자입니다. 이메일을 고쳐 다시 보냅니다.','sd-doc','resend')),
@@ -159,7 +164,7 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
  SCR('doc','서류확인', lst('서류확인', KEYS['서류확인'], {'st':5,'note':1,'st:A':2,'st:N':3,'st:M':4}, note=True),
   A(1,'판매자미확인',go('판매자가 정해지지 않아 목록에는 표시하지 않습니다.','sl-assign')),
   A(2,'판독불가, 정보불일치',go('AI가 판단하지 못한 서류입니다. 담당자가 원본을 보고 확인합니다.','sd-doc','d-doc')),
-  A(3,'파일재요청','잘못된 파일을 판매자에게 다시 요청한 상태입니다.'),
+  A(3,'서류재요청','잘못된 서류를 판매자에게 다시 요청한 상태입니다.'),
   A(4,'AI서류검사','통과하면 업종심사로 자동 이동합니다.'),
   A(5,'검색 조건','이 탭에서 쓰지 않는 조건은 비활성됩니다. 승인대기, 정산여부, 보증보험상태')),
  SCR('biz','업종심사', lst('업종심사', KEYS['업종심사'], {'st':5,'sel':1,'st:C':2,'st:F':3,'st:L':4}, sel=['C','K']),
@@ -171,26 +176,24 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
  SCR('ins','보증보험', lst('보증보험', KEYS['보증보험'], {'st':5,'ins:G':1,'st:J':2,'ins:B':3,'ins:P':4}),
   A(1,'가입필요','보증보험에 새로 가입하거나 증액해야 하는 판매자입니다.','처리상태의 기준초과: 보증보험 없이 결제 기준을 넘음 / 한도초과: 가입한 보증금액을 넘음'),
   A(2,'동의대기',go('판매자의 SGI 개인정보 동의를 기다립니다.','sd-ins','d-ins')),
-  A(3,'만료예정','만료 1개월 전부터 표시합니다. 담당자가 갱신 여부를 확인합니다.'),
-  A(4,'기간만료',go('담당자가 갱신 또는 미갱신을 정해야 하는 판매자입니다. 처리하면 이 탭에서 사라집니다.','sd-ins','expired')),
+  A(3,'만료예정','만료 3개월 전부터 표시합니다. 담당자가 갱신 여부를 확인합니다.'),
+  A(4,'기간만료',go('담당자가 갱신 또는 미갱신을 정해야 하는 판매자입니다. 처리하면 이 탭에서 사라집니다.','sd-ins','ins-need')),
   A(5,'검색 조건','이 탭에서 쓰지 않는 조건은 비활성됩니다. 승인대기, 가입완료')),
  SCR('done','심사완료', lst('심사완료', KEYS['심사완료'], {'st':4,'ok:D':1,'ok:R':2,'ok:T':3}),
   A(1,'정산가능','정산이 나가는 판매자입니다.'),
   A(2,'정산불가','사유를 아랫줄에 표시합니다.'),
   A(3,'기타 사유','직접 입력한 내용을 표시합니다. 길면 말줄임하고 마우스를 올리면 전체를 표시합니다.'),
   A(4,'검색 조건','이 탭에서 쓰지 않는 조건은 비활성됩니다. 승인대기')),
- SCR('empty','데이터 없음', lst('서류확인', [], {'none':1}),
-  A(1,'문구',dict(t='안내 문구 ',copy='데이터가 없습니다.'),'모든 탭에서 공통으로 사용합니다.')),
- SCR('colall','전체 컬럼 적용', lst('전체', list('VAFJGBPDRQTUEH'), {'name:A':1}, note=True, allc=True),
-  A(1,'판매자','컬럼 설정에서 모든 항목을 적용한 목록입니다. 화면 폭을 넘으면 가로로 스크롤하고 판매자 컬럼은 왼쪽에 고정합니다.','추가 항목: 구분, 이메일, 최근 접속일, 계약서 접수일시, 정산 계좌'), fit=2304),
- SCR('col','컬럼 설정', lst('전체', list('VAFJGBPDRQTUEH'), {'col':1}, note=True, pop=colpop),
+ SCR('empty','데이터 없음', lst('전체', [], {'none':6}), of='all'),
+ SCR('colall','전체 컬럼 적용', lst('전체', list('UJAFHGBPDQ'), {'col':9}, note=True, allc=True), of='all'),
+ SCR('col','컬럼 설정', lst('전체', list('UJAFHGBPDQ'), {'col':1}, note=True, pop=colpop),
   A(1,'버튼 - 컬럼 설정','누르면 버튼 아래에 열립니다. 바깥을 누르면 저장하지 않고 닫습니다.'),
   A(2,'컬럼 목록','체크한 컬럼만 목록에 표시하고, 오른쪽 손잡이를 끌어 순서를 바꿉니다. 판매자는 해제할 수 없습니다.'),
-  A(3,'버튼 - 적용',go('모든 탭에 똑같이 적용합니다. 기본값으로: 처음 구성으로 되돌립니다.','sl-list','colall')), modal=True),
+  A(3,'버튼 - 적용','모든 탭에 똑같이 적용합니다. 화면 폭을 넘으면 가로로 스크롤하고 판매자 컬럼은 왼쪽에 고정합니다.','기본값으로: 처음 구성으로 되돌립니다.'), modal=True),
  SCR('bulk','선택승인', lst('업종심사', KEYS['업종심사'], sel=['C','K'], over=alert('선택한 2명을 승인하시겠습니까?')),
   A(1,'문구',dict(t='안내 문구 ',copy='선택한 2명을 승인하시겠습니까?')),A(2,'버튼 - 확인','심사완료, 정산가능으로 바뀝니다. 실패한 판매자는 목록에 남기고 건수를 알립니다.'), alarm=True)],
  policyHtml='notes/policy-list.html', flow=[[dict(label='서명대기: 계약서 발송 후 서명과 서류를 받음',sheet='sl-list',state='sign',n=3),dict(label='서류확인: AI가 판단하지 못한 서류 확인',sheet='sl-list',state='doc',n=2),dict(label='업종심사: 승인대기 선택승인',sheet='sl-list',state='biz',n=1),dict(label='보증보험: 필요한 판매자만 진행',sheet='sl-list',state='ins',n=1),dict(label='심사완료: 정산가능 또는 정산불가',sheet='sl-list',state='done',n=1)]])
-# ═════════ 계약서 수동등록 / 판매자 지정 (서로 다른 팝업)
+# ═════════ 서류 수동등록 / 판매자 지정 (서로 다른 팝업)
 CAND = [('판매자V','판매자V 상호 · 윤*아','123-45-67819','010-****-0019','서명대기'),('판매자W','판매자W 상호 · 문*호','123-45-67821','010-****-0021','서명대기'),('판매자X','판매자X 상호 · 안*정','123-45-67822','010-****-0022','서명대기'),('판매자A','판매자A 상호 · 홍*동','123-45-67801','010-****-0001','서류확인'),('판매자E','판매자E 상호 · 최*진','123-45-67805','010-****-0005','서류확인'),('판매자D','판매자D 상호 · 박*민','123-45-67804','010-****-0004','심사완료'),('판매자Q','판매자Q 상호 · 한*솔','123-45-67815','010-****-0015','심사완료')]
 SH = ['','판매자','사업자정보','등록번호','전화번호','진행단계']
 def search(q, total, on, n=None, ns=None, h=212, rows=None):
@@ -198,14 +201,14 @@ def search(q, total, on, n=None, ns=None, h=212, rows=None):
     t = f'<div class="sub" style="margin:10px 0 6px">검색 결과 {total}명</div><div class="scr" style="margin:0;height:{h}px;flex:none">' + tb(SH, [(f'<span class="rd{" y" if i==on else ""}"></span>',)+x for i, x in enumerate(rows or CAND)], on=on) + '</div>'
     return (M(n, s) if n else s) + (M(ns, t) if ns else t)
 radio = lambda opts, on: '<div class="g" style="gap:20px">' + ''.join(f'<span class="g"><span class="rd{" y" if x==on else ""}"></span>{x}</span>' for x in opts) + '</div>'
-reg = pop('계약서 수동등록', f'<div class="two" style="grid-template-columns:3fr 2fr"><div><div class="lb">판매자</div>{search("0100", "328", 0, 1, 2, 420)}</div><div style="display:grid;gap:20px;align-content:start">{M(3, "<div class=lb>접수 경로</div>"+radio(["유캔싸인","메일","우편"],"우편"))}{M(4, "<div class=lb>서류 구분</div>"+radio(["계약서 전체","추가 서류"],"계약서 전체"))}' + M(5, '<div class="lb">파일</div><div class="opt"><div><span class="btn">파일 선택</span><span class="sub">PDF, JPG, PNG</span></div><div>계약서_스캔.pdf <span class="sub">4.2MB</span><span class="sp"></span>✕</div><div>통장사본.jpg <span class="sub">1.1MB</span><span class="sp"></span>✕</div></div>') + '</div></div>', b('취소') + b('등록','p',6), BIG)
-sh_reg = sheet('sl-register','계약서 수동등록','계약서 수동등록','판매자통합관리 > 계약서 수동등록','doc-check',[SCR('reg','등록', lst('서명대기', KEYS['서명대기'], over=reg),
+reg = pop('서류 수동등록', f'<div class="two" style="grid-template-columns:3fr 2fr"><div><div class="lb">판매자</div>{search("0100", "328", 0, 1, 2, 420)}</div><div style="display:grid;gap:20px;align-content:start">{M(3, "<div class=lb>접수 경로</div>"+radio(["유캔싸인","메일","우편"],"우편"))}{M(4, "<div class=lb>서류 구분</div>"+radio(["전체 서류","일부 서류"],"전체 서류"))}' + M(5, '<div class="lb">파일</div><div class="opt"><div><span class="btn">파일 선택</span><span class="sub">PDF, JPG, PNG</span></div><div>계약서_스캔.pdf <span class="sub">4.2MB</span><span class="sp"></span>✕</div><div>통장사본.jpg <span class="sub">1.1MB</span><span class="sp"></span>✕</div></div>') + '</div></div>', b('취소') + b('등록','p',6), BIG)
+sh_reg = sheet('sl-register','서류 수동등록','서류 수동등록','판매자통합관리 > 서류 수동등록','doc-check',[SCR('reg','등록', lst('서명대기', KEYS['서명대기'], over=reg),
   A(1,'판매자 검색','2자 이상 입력하고 [검색]을 누릅니다. 전화번호는 4자리 이상 입력해야 합니다.'),
   A(2,'검색 결과','목록 안에서 스크롤하며 20명씩 이어서 불러옵니다. 1명을 선택합니다.','결과가 없으면 “데이터가 없습니다.”를 표시합니다.'),
   A(3,'접수 경로','유캔싸인 / 메일 / 우편 중 하나를 선택합니다.'),
-  A(4,'서류 구분','계약서 전체: 계약서와 첨부 서류를 새로 등록합니다.','추가 서류: 접수한 계약서에 파일만 추가합니다.'),
+  A(4,'서류 구분','전체 서류: 계약서와 첨부 서류를 모두 새로 등록합니다.','일부 서류: 접수한 서류에 파일만 추가합니다.'),
   A(5,'파일','여러 개를 한 번에 올릴 수 있습니다.'),
-  A(6,'버튼 - 등록','서류확인의 자동처리중(AI서류검사)으로 이동하고 유캔싸인 계약서는 더 이상 보내지 않습니다.','접수한 계약서가 이미 있으면 바꿀지 확인합니다. 이전 계약서는 이력에 남습니다.'))],
+  A(6,'버튼 - 등록','서류확인의 자동처리중(AI서류검사)으로 이동하고 유캔싸인 계약서는 더 이상 보내지 않습니다.','접수한 서류가 이미 있으면 바꿀지 확인합니다. 이전 서류는 이력에 남습니다.'))],
  policyHtml='notes/policy-register.html', questions=[Q('파일 제한','파일당 최대 용량과 개수를 개발 확인 후 정해야 합니다.')])
 def plain(over, h):
     """세부 모달을 띄운 화면은 뒤쪽 모달의 번호를 지운다"""
@@ -213,33 +216,33 @@ def plain(over, h):
 rj = lambda items, n, t: M(n[0], '<div class="lb">사유</div>' + opt(items, [len(items)-1])) + M(n[1], f'<span class="inp f" style="width:100%">{t}</span><div class="sub" style="text-align:right;margin-top:4px">{len(t)} / 100</div>')
 def asgdone():
     rows = [('판매자K 상호',c('지정','k'),'판매자K','담당자B','2026-12-27 16:40'),('판매자C 상호',c('지정','k'),'판매자C','시스템','2026-12-26 11:20'),('샘플몰 상호',c('반려','x'),'가입하지 않은 판매자','담당자B','2026-12-24 17:05'),('판매자D 상호',c('반려','x'),'기타: 우편으로 접수함','담당자A','2026-12-23 10:11')]
-    left = '<div class="seg2"><span>미확인 3</span><span class="on">처리완료</span></div>' + M(1, '<div class="scr" style="margin:0;height:470px">' + tb(['계약서 상호','처리결과','판매자 / 사유','처리자','처리일시'], rows, on=2) + '</div>')
-    right = M(2, '<div class="sh"><b>계약서 정보</b><span class="sp"></span><span class="btn">원본 보기</span></div>' + kv(('상호','샘플몰 상호'),('대표자','강서우'),('등록번호','123-45-67899'),('전화번호','010-0000-0099'),('접수 경로','메일'),('접수일시','2026-12-24 09:30'),one=True))
+    left = '<div class="seg2"><span>미확인 3</span><span class="on">처리완료</span></div>' + M(1, '<div class="scr" style="margin:0;height:470px">' + tb(['상호','처리결과','판매자 / 사유','처리자','처리일시'], rows, on=2) + '</div>')
+    right = M(2, '<div class="sh"><b>서류 정보</b><span class="sp"></span><span class="btn">원본 보기</span></div>' + kv(('상호','샘플몰 상호'),('대표자','강서우'),('등록번호','123-45-67899'),('전화번호','010-0000-0099'),('접수 경로','메일'),('접수일시','2026-12-24 09:30'),one=True))
     return lst('서류확인', KEYS['서류확인'], note=True, over=pop('판매자 지정', f'<div style="display:grid;grid-template-columns:680px 1fr;gap:24px"><div>{left}</div><div>{right}</div></div>', '<span class="sp"></span>' + b('미확인으로 되돌리기','',3) + b('닫기'), BIG))
 def assign(done, over='', fin=False):
     pend = [('판매자V 상호',c('판매자V','k') if done else '-','메일','2026-12-28 08:51'),('판매자E 상호','-','유캔싸인','2026-12-27 19:12'),('샘플 상호','-','메일','2026-12-27 14:30')]
     cur = 1 if done else 0
-    left = M(1, '<div class="seg2"><span class="on">미확인 3</span><span>처리완료</span></div><div class="scr" style="margin:0;height:470px">' + tb(['계약서 상호','지정할 판매자','접수 경로','접수일시'], pend, on=cur) + '</div>')
+    left = M(1, '<div class="seg2"><span class="on">미확인 3</span><span>처리완료</span></div><div class="scr" style="margin:0;height:470px">' + tb(['상호','지정할 판매자','접수 경로','접수일시'], pend, on=cur) + '</div>')
     doc = (('상호','판매자E 상호'),('대표자','최서진'),('등록번호','123-45-67805'),('전화번호','010-0000-0005')) if done else (('상호','판매자V 상호'),('대표자','윤서아'),('등록번호','123-45-67819'),('전화번호','010-0000-0033'))
-    right = M(2, '<div class="sh"><b>계약서 정보</b><span class="sp"></span><span class="btn">원본 보기</span>' + b('반려','',5) + '</div>' + kv(*doc)) + f'<div><div class="lb">판매자</div>{search("판매자E", "1", None, 3, 4, 236, CAND[4:5]) if done else search("판매자V", "1", 0, 3, 4, 236, CAND[:1])}</div>'
+    right = M(2, '<div class="sh"><b>서류 정보</b><span class="sp"></span><span class="btn">원본 보기</span>' + b('반려','',5) + '</div>' + kv(*doc)) + f'<div><div class="lb">판매자</div>{search("판매자E", "1", None, 3, 4, 236, CAND[4:5]) if done else search("판매자V", "1", 0, 3, 4, 236, CAND[:1])}</div>'
     ft = f'<span class="sub">지정 {1 if done else 0}건</span><span class="sp"></span>' + b('닫기') + b('저장','p' if done else 'off',6)
     return lst('서류확인', KEYS['서류확인'], note=True, over=plain(over, pop('판매자 지정', f'<div style="display:grid;grid-template-columns:484px 1fr;gap:24px"><div>{left}</div><div style="display:grid;gap:16px;align-content:start">{right}</div></div>', ft, BIG)) + over)
-AN = lambda: [A(1,'미확인 계약서','유캔싸인·메일로 들어왔지만 판매자를 자동으로 찾지 못한 계약서입니다. 누르면 오른쪽에 계약서 정보를 표시합니다.','처리완료: 지정하거나 반려한 계약서와 처리자, 처리일시, 반려 사유를 표시합니다.'),
-  A(2,'계약서 정보','AI가 계약서에서 읽은 값입니다. 원본 보기를 누르면 새 창으로 엽니다.'),
-  A(3,'판매자 검색','계약서의 상호로 먼저 검색해 둡니다. 다른 검색어로 다시 찾을 수 있습니다.'),
-  A(4,'검색 결과','판매자를 선택하면 왼쪽 목록의 지정할 판매자에 바로 표시합니다. 저장 전에는 다시 선택해 바꿀 수 있습니다.'),
-  A(5,'버튼 - 반려',go('맞는 판매자가 없는 계약서를 종료합니다.','sl-assign','asgrej')),
-  A(6,'버튼 - 저장','지정한 계약서를 한 번에 저장합니다. 모달은 닫지 않고, 저장한 계약서는 처리완료로 옮깁니다.','저장하면 해당 판매자의 서류확인으로 이동하고 AI 서류 검사를 시작합니다.')]
+AN = lambda: [A(1,'미확인 서류','유캔싸인·메일로 들어왔지만 판매자를 자동으로 찾지 못한 서류입니다. 누르면 오른쪽에 서류 정보를 표시합니다.','처리완료: 지정하거나 반려한 서류와 처리자, 처리일시, 반려 사유를 표시합니다.'),
+  A(2,'서류 정보','AI가 서류에서 읽은 값입니다. 원본 보기를 누르면 새 창으로 엽니다.'),
+  A(3,'판매자 검색','서류의 상호로 먼저 검색해 둡니다. 다른 검색어로 다시 찾을 수 있습니다.'),
+  CS(4,'검색 결과',[('지정 전',None),('1건 지정 후','assign2')],'판매자를 선택하면 왼쪽 목록의 지정할 판매자에 바로 표시합니다. 저장 전에는 다시 선택해 바꿀 수 있습니다.','모달을 닫지 않고 다음 서류를 선택해 이어서 지정합니다.'),
+  A(5,'버튼 - 반려',go('맞는 판매자가 없는 서류를 종료합니다.','sl-assign','asgrej')),
+  A(6,'버튼 - 저장','지정한 서류를 한 번에 저장합니다. 모달은 닫지 않고, 저장한 서류는 처리완료로 옮깁니다.','저장하면 해당 판매자의 서류확인으로 이동하고 AI 서류 검사를 시작합니다.')]
 sh_asg = sheet('sl-assign','판매자 지정','판매자 지정','판매자통합관리 > 판매자미확인 > 판매자 지정','user-plus',[
- SCR('assign','지정 전', assign(0), *AN()), SCR('assign2','연속 지정', assign(1), A(1,'미확인 계약서','첫 번째 계약서에 판매자V를 지정하고 두 번째 계약서를 선택한 상태입니다. 모달을 닫지 않고 이어서 지정합니다.'), *AN()[1:]),
+ SCR('assign','미확인', assign(0), *AN()), SCR('assign2','이어서 지정', assign(1), of='assign'),
  SCR('asgfin','처리완료', asgdone(),
-  A(1,'처리완료 목록','지정하거나 반려한 계약서를 최신순으로 표시합니다. 자동으로 지정한 계약서는 처리자를 시스템으로 표시합니다.'),
-  A(2,'계약서 정보','선택한 계약서의 정보와 원본을 확인합니다.'),
-  A(3,'버튼 - 미확인으로 되돌리기','반려한 계약서만 활성됩니다. 누르면 미확인으로 옮겨 다시 지정할 수 있습니다.')),
- SCR('asgrej','반려', assign(0, pop('계약서 반려', rj(['가입하지 않은 판매자','중복 접수','계약서가 아님','기타'],(1,2),'우편으로 접수함'), b('취소') + b('반려','p',3))),
+  A(1,'처리완료 목록','지정하거나 반려한 서류를 최신순으로 표시합니다. 자동으로 지정한 서류는 처리자를 시스템으로 표시합니다.'),
+  A(2,'서류 정보','선택한 서류의 정보와 원본을 확인합니다.'),
+  A(3,'버튼 - 미확인으로 되돌리기','반려한 서류만 활성됩니다. 누르면 미확인으로 옮겨 다시 지정할 수 있습니다.')),
+ SCR('asgrej','반려', assign(0, pop('서류 반려', rj(['가입하지 않은 판매자','중복 접수','계약 서류가 아님','기타'],(1,2),'우편으로 접수함'), b('취소') + b('반려','p',3))),
   A(1,'사유','하나를 선택합니다. 필수입니다.'),A(2,'기타 직접 입력','기타를 선택하면 표시합니다. 1~100자 필수입니다.'),
   A(3,'버튼 - 반려','미확인에서 빼고 처리완료로 옮깁니다. 원본, 사유, 처리자, 처리일시를 남깁니다.'), modal=True)],
- policyHtml='notes/policy-assign.html', questions=[Q('반려한 계약서 보관','판매자를 찾지 못한 계약서에도 개인정보가 있어 **보관 기간**을 정해야 합니다.'),Q('반려 사유 목록','선택 항목은 **예시**입니다. 운영팀과 정해야 합니다.')])
+ policyHtml='notes/policy-assign.html', questions=[Q('반려한 서류 보관','판매자를 찾지 못한 서류에도 개인정보가 있어 **보관 기간**을 정해야 합니다.'),Q('반려 사유 목록','선택 항목은 **예시**입니다. 운영팀과 정해야 합니다.')])
 # ═════════ 2. 판매자상세
 def info(k):
     r = D[k]; fin = r['ok']==OK
@@ -252,8 +255,8 @@ d_info = sheet('sd-info','기본정보','기본정보','판매자통합관리 > 
   A(3,'결제 정보',go('주요 값만 표시합니다. 버튼 - 결제·정산 보기: 결제·정산 탭을 엽니다.','sd-pay')),A(4,'정산 정보','정산여부, 정산 계좌, 정산일을 표시합니다.'),
   A(5,'현재 상태','모든 탭에서 같은 위치에 고정합니다. 칸 폭이 고정되어 있어 사유가 길면 말줄임하고, 마우스를 올리면 전체를 표시합니다.'),A(6,'이전 / 다음','목록의 검색 결과 순서대로 이동합니다.'))], policyHtml='notes/policy-detail.html')
 # 계약·서류: 왼쪽 원본, 오른쪽 발송이력 → 제출서류 → 대조 결과, 처리 버튼은 하단에 모은다
-HS = ['회차','방법','받는 곳','결과','처리자','발송일시']; HF = ['서류','제출 횟수','접수 경로','검사결과','접수일시']; HC = ['항목','계약서','첨부 서류','가입 정보','결과','확인']
-DA = ['계약서 재발송','파일재요청','계약서 수동등록','검토완료']; G = c('일치','k')
+HS = ['방법','받는 곳','결과','처리자','발송일시']; HF = ['서류','제출 횟수','접수 경로','검사결과','접수일시']; HC = ['항목','계약서','첨부 서류','가입 정보','결과','확인']
+DA = ['계약서 재발송','서류 재요청','서류 수동등록','검토완료']; G = c('일치','k')
 def paper(t, *l, hl=None): return f'<div><b>{t}</b>' + ''.join(f'<p{" class=hl" if i==hl else ""}>{x}</p>' for i, x in enumerate(l)) + '</div>'
 NP = '<span style="color:var(--body)">데이터가 없습니다.</span>'
 def docs(k, send, files, on, pp, cmp, act, m=None, over=''):
@@ -264,51 +267,47 @@ def docs(k, send, files, on, pp, cmp, act, m=None, over=''):
 def cmps(k, bad=None, why='', a=None, done=False):
     r = D[k]; vals = [('은행','샘플은행'),('계좌번호',r['acct']),('예금주',r['n']),('상호',r['n']+' 상호'),('대표자',r['frep']),('등록번호',r['no'])]
     return [(t, v, (a or '') if t==bad else v, v, (c('확인완료','k') if done else c(why,'o')) if t==bad else G, f'<span class="btn sm">{"확인취소" if done else "직접확인"}</span>' if t==bad else '') for t, v in sorted(vals, key=lambda x: x[0]!=bad)]
-sd = lambda k, res='서명완료', when='2026-12-18 14:02': [('1회','이메일',D[k]['fem'],res,'시스템',when)]
+sd = lambda k, res='서명완료', when='2026-12-18 14:02': [('이메일',D[k]['fem'],res,'시스템',when)]
 fs = lambda st, when='2026-12-23 10:20', no='1회': [(t,no,'유캔싸인',x,when) for t, x in zip(('계약서','사업자등록증','신분증','통장 사본'), st)]
 bank = lambda k, name, hl=2: paper('통장 사본','은행 샘플은행',f'계좌번호 {D[k]["acct"]}',f'예금주 {name}',hl=hl)
-s3 = [('2회','이메일','s19@sample.com','기간만료','담당자B','2026-12-18 09:20'),('1회','이메일','s19@sample.com','기간만료','시스템','2026-12-04 14:02')]
+s3 = [('이메일','s19@sample.com','기간만료','담당자B','2026-12-18 09:20'),('이메일','s19@sample.com','기간만료','시스템','2026-12-04 14:02')]
 docV = lambda m=None, over='': docs('V', s3, [], None, NP, [], DA[:1]+DA[2:3], m, over)
 docA = lambda m=None, over='': docs('A', sd('A'), fs((G,G,G,c('판독불가','o'))), 3, bank('A','판▒자A'), cmps('A','예금주','판독불가'), DA[:3], m, over)
 again = fs((G,G,G))[:3] + [('통장 사본','2회 ▴','판매자 제출',c('정보불일치','o'),'2026-12-28 11:32'),('<span class="sub" style="padding-left:12px">└ 이전 파일</span>','<span class="sub">1회</span>','<span class="sub">유캔싸인</span>','<span class="sub">판독불가</span>','<span class="sub">2026-12-23 10:20</span>')]
 rq = '<div class="opt">' + ''.join(f'<div style="{"display:block;padding:8px 12px" if t=="추가 서류" else ""}"><div class="g" style="width:100%"><span class="ck{" y" if on else ""}">{"✓" if on else ""}</span>{t}<span class="sp"></span>{f"<span class=btn style=min-width:200px;justify-content:space-between>{w}<span>▾</span></span>" if on else ""}</div>{f"<div class=inp style=width:100%;margin-top:8px>{x}</div>" if x else ""}</div>' for t, on, w, x in [('사업자등록증',0,'',''),('신분증',1,'뒷자리 가림 필요',''),('통장 사본',1,'예금주 확인 불가',''),('추가 서류',1,'기타(직접 입력)','통신판매업 신고증이 필요합니다.')]) + '</div>'
-P_req = pop('파일재요청', M(1, '<div class="lb">다시 받을 파일</div>'+rq) + M(2, '<div class="lb">보내는 방법</div><div class="g" style="gap:20px"><span class="g"><span class="ck y">✓</span>알림톡 010-0000-0001</span><span class="g"><span class="ck y">✓</span>이메일 s01@sample.com</span></div>'), b('취소') + b('요청','p',3))
-P_snd = pop('계약서 재발송', M(1, '<div class="lb">이메일</div><span class="inp f" style="width:100%">s19@sample.com</span>') + M(2, '<div class="g"><span class="ck y">✓</span>알림톡 함께 보내기 010-0000-0019</div>'), b('취소') + b('재발송','p',3))
+P_req = pop('서류 재요청', M(1, '<div class="lb">다시 받을 서류</div>'+rq) + M(2, '<div class="lb">보내는 방법</div><div class="g" style="gap:20px"><span class="g"><span class="ck y">✓</span>알림톡 010-0000-0001</span><span class="g"><span class="ck y">✓</span>이메일 s01@sample.com</span></div>'), b('취소') + b('요청','p',3))
+P_snd = pop('계약서 재발송', M(1, '<div class="lb">이메일</div><span class="inp f" style="width:100%">s19@sample.com</span>') + M(2, '<div class="lb">서명 유효기간</div><span class="inp" style="width:100%">14일<span class="sp"></span>▾</span>') + M(3, '<div class="g"><span class="ck y">✓</span>알림톡 함께 보내기 010-0000-0019</div>'), b('취소') + b('재발송','p',4))
 d_doc = sheet('sd-doc','계약·서류','계약·서류','판매자통합관리 > 판매자 > 계약·서류','doc-check',[
  SCR('doc-sign','서명대기·회신대기', docs('W', sd('W','미서명','2026-12-27 17:20'), [], None, NP, [], DA[:1]+DA[2:3], {'send':1,'file':2}),
   A(1,'계약서 발송이력','판매자가 서명하고 서류를 내면 결과가 서명완료로 바뀌고 서류확인으로 이동합니다.','서명 유효기간 만료 전 알림은 유캔싸인 설정으로 보냅니다.'),
   A(2,'제출서류','접수한 서류가 없으면 “데이터가 없습니다.”를 표시합니다.')),
  SCR('doc-fail','서명대기·검토필요', docV({'send':1,'act':2}),
   A(1,'계약서 발송이력','서명기간만료: 유캔싸인 서명 유효기간이 끝난 계약서입니다.','발송실패: 이메일 오류로 보내지 못한 계약서입니다.'),
-  A(2,'처리 버튼',go('버튼 - 계약서 재발송: 이메일을 확인하고 다시 보냅니다.','sd-doc','resend'),go('버튼 - 계약서 수동등록: 우편·메일로 받은 계약서를 올립니다.','sl-register'))),
- SCR('doc-auto','서류확인·자동처리중', docs('M', sd('M','서명완료','2026-12-27 16:40'), fs(('검사 중',)*4,'2026-12-28 11:50'), 0, paper('계약서','상호 판매자M 상호',f'대표자 {D["M"]["frep"]}',f'등록번호 {D["M"]["no"]}'), [], (), {'file':1,'act':2}),
-  A(1,'제출서류','AI가 서류를 검사하는 동안 검사 중으로 표시합니다. 통과하면 업종심사로 자동 이동합니다.'),A(2,'처리 버튼','검사가 끝날 때까지 비활성됩니다.')),
+  A(2,'처리 버튼',go('버튼 - 계약서 재발송: 이메일을 확인하고 다시 보냅니다.','sd-doc','resend'),go('버튼 - 서류 수동등록: 우편·메일로 받은 계약서를 올립니다.','sl-register'))),
+ SCR('doc-auto','서류확인·자동처리중', docs('M', sd('M','서명완료','2026-12-27 16:40'), fs(('검사중',)*4,'2026-12-28 11:50'), 0, paper('계약서','상호 판매자M 상호',f'대표자 {D["M"]["frep"]}',f'등록번호 {D["M"]["no"]}'), [], (), {'file':1,'act':2}),
+  A(1,'제출서류','AI가 서류를 검사하는 동안 검사중으로 표시합니다. 통과하면 업종심사로 자동 이동합니다.'),A(2,'처리 버튼','검사가 끝날 때까지 비활성됩니다.')),
  SCR('d-doc','서류확인·검토필요', docA({'paper':1,'send':2,'file':3,'cmp':4,'act':5}),
   A(1,'원본','제출서류에서 선택한 파일을 표시합니다. 확인이 필요한 첫 번째 파일을 먼저 엽니다.','AI가 읽지 못했거나 값이 다른 위치를 강조합니다.'),
   A(2,'계약서 발송이력','자동 발송과 담당자가 다시 보낸 이력을 모두 표시합니다.'),
-  A(3,'제출서류','서류마다 가장 최근 파일 1건만 표시합니다. 누르면 왼쪽 원본이 바뀝니다.'),
-  A(4,'대조 결과','계약서, 첨부 서류, 가입 정보의 값을 비교합니다. 확인할 항목을 맨 위에 표시하고, AI가 읽지 못한 값은 하이픈(-)으로 표시합니다.',go('버튼 - 직접확인: 담당자가 원본을 보고 문제가 없을 때 누릅니다.','sd-doc','doc-checked')),
-  A(5,'처리 버튼',go('버튼 - 계약서 재발송: 계약서 작성이 틀렸을 때 다시 서명받습니다.','sd-doc','resend'),go('버튼 - 파일재요청: 첨부 파일이 잘못됐을 때 해당 파일만 다시 받습니다.','sd-doc','request'),go('버튼 - 계약서 수동등록: 우편·메일로 이미 받은 파일을 담당자가 올립니다.','sl-register'),'버튼 - 검토완료: 확인할 항목이 없으면 활성화됩니다.')),
- SCR('doc-checked','서류확인·직접확인 후', docs('A', sd('A'), fs((G,G,G,c('확인완료','k'))), 3, bank('A','판▒자A'), cmps('A','예금주','판독불가',done=True), DA, {'cmp':1,'act':2}),
-  A(1,'직접확인 후','결과가 확인완료로 바뀌고 버튼은 확인취소로 바뀝니다. 확인한 담당자와 일시는 자동이력에 남깁니다.','직접확인만 누르면 단계는 이동하지 않습니다.'),
-  A(2,'버튼 - 검토완료','모든 항목이 일치 또는 확인완료이면 활성화됩니다. 누르면 업종심사로 이동합니다.')),
+  CS(3,'제출서류',[('최초 제출',None),('재제출','again')],'서류마다 가장 최근 파일 1건만 표시합니다. 누르면 왼쪽 원본이 바뀝니다.','다시 받으면 줄을 추가하지 않고 같은 서류의 파일을 바꿉니다. 제출 횟수를 누르면 이전 파일을 펼칩니다.'),
+  CS(4,'대조 결과',[('직접확인 전',None),('직접확인 후','doc-checked')],'계약서, 첨부 서류, 가입 정보의 값을 비교합니다. 확인할 항목을 맨 위에 표시하고, AI가 읽지 못한 값은 하이픈(-)으로 표시합니다.','버튼 - 직접확인: 담당자가 원본을 보고 문제가 없을 때 누릅니다. 결과가 확인완료로 바뀌고 버튼은 확인취소로 바뀝니다. 단계는 이동하지 않습니다.'),
+  A(5,'처리 버튼',go('버튼 - 계약서 재발송: 계약서 작성이 틀렸을 때 다시 서명받습니다.','sd-doc','resend'),go('버튼 - 서류 재요청: 첨부 파일이 잘못됐을 때 해당 파일만 다시 받습니다.','sd-doc','request'),go('버튼 - 서류 수동등록: 우편·메일로 이미 받은 파일을 담당자가 올립니다.','sl-register'),'버튼 - 검토완료: 모든 항목이 일치 또는 확인완료이면 활성화됩니다. 누르면 업종심사로 이동합니다.')),
+ SCR('doc-checked','직접확인 후', docs('A', sd('A'), fs((G,G,G,c('확인완료','k'))), 3, bank('A','판▒자A'), cmps('A','예금주','판독불가',done=True), DA, {'cmp':4,'act':5}), of='d-doc'),
  SCR('doc-wait','서류확인·회신대기', docs('N', sd('N'), fs((G,G,G,c('재요청','v'))), 3, bank('N',D['N']['frep']), cmps('N','예금주','정보불일치',D['N']['frep']), DA[:3], {'file':1,'act':2}),
   A(1,'재요청','판매자에게 다시 요청한 파일입니다. 판매자가 제출하면 같은 줄의 파일이 새 파일로 바뀝니다.'),
-  A(2,'처리 버튼','판매자가 제출하지 않으면 파일재요청을 다시 보내거나, 메일·우편으로 받은 파일을 계약서 수동등록으로 올립니다.')),
- SCR('again','서류확인·재제출', docs('N2', sd('N2'), again, 3, bank('N2',D['N2']['frep']), cmps('N2','예금주','정보불일치',D['N2']['frep']), DA[:3], {'file':1,'cmp':2}),
-  A(1,'제출서류','다시 받은 파일은 줄을 추가하지 않고 같은 서류의 최근 파일을 바꿉니다. 여러 서류를 다시 받아도 줄 수는 그대로입니다.','제출 횟수가 2회 이상이면 눌러서 이전 파일을 펼치고, 이전 파일을 누르면 원본을 볼 수 있습니다.'),
-  A(2,'대조 결과','가장 최근 파일로 다시 비교합니다. 통과하면 업종심사로 자동 이동하고, 통과하지 못하면 검토필요로 표시합니다.')),
+  A(2,'처리 버튼','판매자가 제출하지 않으면 서류 재요청을 다시 보내거나, 메일·우편으로 받은 파일을 서류 수동등록으로 올립니다.')),
+ SCR('again','재제출', docs('N2', sd('N2'), again, 3, bank('N2',D['N2']['frep']), cmps('N2','예금주','정보불일치',D['N2']['frep']), DA[:3], {'file':3,'cmp':4}), of='d-doc'),
  SCR('doc-after','업종심사 이후', docs('D', sd('D','서명완료','2025-11-28 14:02'), fs((G,)*4,'2025-11-29 10:20'), 0, paper('계약서','상호 판매자D 상호',f'대표자 {D["D"]["frep"]}',f'등록번호 {D["D"]["no"]}'), cmps('D'), DA[:3], {'act':1}),
   A(1,'처리 버튼','서류 오류를 뒤늦게 발견하면 진행단계를 되돌리지 않고 파일만 다시 받거나 직접 올립니다. 검토완료는 비활성됩니다.')),
- SCR('request','파일재요청', docA(None, P_req),
-  A(1,'다시 받을 파일','1개 이상 선택하고 파일마다 사유를 고릅니다. AI가 찾은 사유를 기본으로 채웁니다.','기타(직접 입력)를 선택하면 1~100자를 입력합니다. 입력한 내용은 판매자에게 그대로 표시합니다.'),
-  A(2,'보내는 방법',go('알림톡과 이메일로 파일 제출 링크를 보냅니다.','sf-send')),
-  A(3,'버튼 - 요청','회신대기(파일재요청)로 바뀝니다.'), modal=True),
  SCR('resend','계약서 재발송', docV(None, P_snd),
-  A(1,'이메일','수정하면 판매자 정보에도 반영합니다.'),A(2,'알림톡 함께 보내기','선택하면 알림톡도 보냅니다.'),
-  A(3,'버튼 - 재발송','회신대기(서명대기)로 바뀝니다. 서류확인에서 보내면 서명대기로 돌아가고, 이전 계약서는 이력에 남습니다.'), modal=True)],
- policyHtml='notes/policy-doc.html', flow=[[dict(label='서류별 원본과 대조 결과 확인',sheet='sd-doc',state='d-doc',n=4),dict(label='문제가 없으면 직접확인 후 검토완료',sheet='sd-doc',state='doc-checked',n=2),dict(label='파일이 잘못됐으면 파일재요청',sheet='sd-doc',state='request',n=3),dict(label='판매자가 다시 제출한 파일 확인',sheet='sd-doc',state='again',n=2)]],
- questions=[Q('유캔싸인 만료 알림','유캔싸인에서 **서명 유효기간**과 **만료 며칠 전 알림**을 설정할 수 있는지, 지금 설정값이 얼마인지 확인해야 합니다.')])
+  A(1,'이메일','수정하면 판매자 정보에도 반영합니다.'),A(2,'서명 유효기간','기본값: 14일. 만료 전 알림은 유캔싸인이 보냅니다.'),A(3,'알림톡 함께 보내기','선택하면 알림톡도 보냅니다.'),
+  A(4,'버튼 - 재발송','회신대기(서명대기)로 바뀝니다. 서류확인에서 보내면 서명대기로 돌아가고, 이전 계약서는 이력에 남습니다.'), modal=True),
+ SCR('request','서류 재요청', docA(None, P_req),
+  A(1,'다시 받을 서류','1개 이상 선택하고 파일마다 사유를 고릅니다. AI가 찾은 사유를 기본으로 채웁니다.','기타(직접 입력)를 선택하면 1~100자를 입력합니다. 입력한 내용은 판매자에게 그대로 표시합니다.'),
+  A(2,'보내는 방법',go('알림톡과 이메일로 서류 제출 링크를 보냅니다.','sf-send')),
+  A(3,'버튼 - 요청','회신대기(서류재요청)로 바뀝니다.'), modal=True)],
+ policyHtml='notes/policy-doc.html', flow=[[dict(label='서류별 원본과 대조 결과 확인',sheet='sd-doc',state='d-doc',n=4),dict(label='문제가 없으면 직접확인 후 검토완료',sheet='sd-doc',state='d-doc',n=4),dict(label='파일이 잘못됐으면 서류 재요청',sheet='sd-doc',state='request',n=3),dict(label='판매자가 다시 제출한 파일 확인',sheet='sd-doc',state='d-doc',n=3)]],
+ questions=[Q('유캔싸인 만료 알림','서명 유효기간은 **14일**이 기본값입니다. 만료 **며칠 전에 알림**을 보낼지 정해야 합니다.'),Q('유효기간 연장','이미 만료된 계약서도 **유효기간을 연장해 다시 보낼 수 있는지**, 새 계약서로 보내야 하는지 개발 확인이 필요합니다.')])
 # 업종심사
 BA = ['재심사','거절','보증보험 신청','승인']; NB = ('',)*7
 def bizb(k, ai, src, res=('',)*4, m=None):
@@ -319,8 +318,8 @@ AF = ('온라인 콘텐츠','무형 상품, 정기결제','홈페이지, 인스�
 AC = ('의류','실물 상품','홈페이지, 인스타그램','약 2년',c(AP,'k'),'2026-12-27 14:10','여성 의류를 판매하는 쇼핑몰입니다. 사업자 정보가 가입 정보와 같고 위험 요소를 찾지 못했습니다.')
 biz = lambda k, on, ai, src, res=('',)*4, m=None, over='': det(k,'업종심사',bizb(k,ai,src,res,m),over,m,acts(BA,on))
 RJ = ['취급 제한 업종','서류 허위·위조','판매자 포기','보증보험 가입 불가','기타']
-P_ins = lambda k, amt='50,000,000': pop('보증보험 신청', f'<div class="two">{M(1, f"<div class=lb>보증금액</div><span class=inp style=width:100%>{amt}<span class=sp></span>원</span>")}{M(2, "<div class=lb>보증기간</div><span class=inp style=width:100%>2년<span class=sp></span>▾</span>")}</div>' + M(3, f'<div class="lb">SGI 동의 안내 받는 번호</div><span class="inp" style="width:100%">{D[k]["ftel"]}</span>'), b('취소') + b('신청','p',4))
-INSA = [A(1,'보증금액','판매자와 통화해 정한 금액을 입력합니다. 필수입니다.'),A(2,'보증기간','1년 / 2년 / 3년 / 4년 중 선택합니다. 필수입니다.'),A(3,'SGI 동의 안내 받는 번호',go('가입할 때 입력한 전화번호를 표시합니다. 이 번호로 동의 방법을 안내합니다.','sf-agree'))]
+P_ins = lambda k, amt='50,000,000': pop('보증보험 신청', f'<div class="two">{M(1, f"<div class=lb>보증금액</div><span class=inp style=width:100%>{amt}<span class=sp></span>원</span>")}{M(2, "<div class=lb>보증기간</div><span class=inp style=width:100%>2년<span class=sp></span>▾</span>")}</div>', b('취소') + b('신청','p',3))
+INSA = [A(1,'보증금액','판매자와 통화해 정한 금액을 입력합니다. 필수입니다.'),A(2,'보증기간','1년 / 2년 / 3년 / 4년 중 선택합니다. 필수입니다.')]
 d_biz = sheet('sd-biz','업종심사','업종심사','판매자통합관리 > 판매자 > 업종심사','shield',[
  SCR('biz-before','업종심사 이전', biz('A',(),NB,[],m={'join':1,'ai':2,'act':3}),A(1,'가입 정보','판매자가 가입할 때 입력한 값입니다. AI 업종조사에 사용합니다.'),A(2,'AI 업종조사','서명대기, 서류확인 판매자는 하이픈(-)으로 표시합니다.'),A(3,'처리 버튼','모두 비활성됩니다.')),
  SCR('biz-auto','업종심사·자동처리중', biz('L',(),NB,[],m={'ai':1,'act':2}),
@@ -335,10 +334,10 @@ d_biz = sheet('sd-biz','업종심사','업종심사','판매자통합관리 > �
   A(1,'심사결과',go('담당자가 신청한 보증금액과 보증기간을 표시합니다.','sd-ins','d-ins')),A(2,'처리 버튼','보증보험 진행 중에는 비활성됩니다.')),
  SCR('biz-done','심사완료', biz('R',BA[:1],AF[:4]+(c(RV,'o'),'2026-12-21 14:10','취급이 제한된 상품을 판매하는 것으로 확인했습니다.'),[(a,t.replace('12-24','12-19'),w.replace('12-27','12-21')) for a,t,w in SR],('거절','취급 제한 업종','담당자A','2026-12-22 11:15'),m={'res':1,'act':2}),
   A(1,'심사결과','승인, 보증보험 신청, 거절 중 처리한 결과와 사유를 표시합니다.'),A(2,'버튼 - 재심사','거절한 판매자만 활성됩니다. 누르면 업종심사로 돌아가고 AI 업종조사를 다시 실행합니다. 이전 결과는 자동이력에 남습니다.')),
- SCR('biz-ins','보증보험 신청', biz('F',BA[1:],AF,SR,over=P_ins('F')), *INSA, A(4,'버튼 - 신청','보증보험 단계로 이동하고 회신대기(동의대기)로 바뀝니다. 판매자에게 SGI 동의 안내를 자동으로 보냅니다.'), modal=True),
+ SCR('biz-ins','보증보험 신청', biz('F',BA[1:],AF,SR,over=P_ins('F')), *INSA, A(3,'버튼 - 신청',go('보증보험 단계로 이동하고 회신대기(동의대기)로 바뀝니다. 판매자에게 동의 안내를 자동으로 보냅니다.','sf-agree'),'법인은 동의 없이 SGI에 바로 신청합니다.'), modal=True),
  SCR('reject','심사 거절', biz('F',BA[1:],AF,SR,over=pop('심사 거절', rj(RJ,(1,2),'운영 중단 예정'), b('취소') + b('거절','p',3))),
   A(1,'사유','하나를 선택합니다. 필수입니다.'),A(2,'기타 직접 입력','기타를 선택하면 표시합니다. 1~100자 필수입니다.'),A(3,'버튼 - 거절','심사완료, 정산불가(심사거절)로 바뀝니다. 사유는 판매자에게 자동으로 보내지 않습니다.'), modal=True)],
- policyHtml='notes/policy-biz.html', flow=[[dict(label='AI 업종조사 자동 실행',sheet='sd-biz',state='biz-auto',n=1),dict(label='검토필요: 담당자가 판매자와 통화해 확인',sheet='sd-biz',state='d-biz',n=1),dict(label='승인대기: 담당자가 승인',sheet='sd-biz',state='biz-ok',n=2),dict(label='보증보험이 필요하면 금액과 기간을 정해 신청',sheet='sd-biz',state='biz-ins',n=4)]],
+ policyHtml='notes/policy-biz.html', flow=[[dict(label='AI 업종조사 자동 실행',sheet='sd-biz',state='biz-auto',n=1),dict(label='검토필요: 담당자가 판매자와 통화해 확인',sheet='sd-biz',state='d-biz',n=1),dict(label='승인대기: 담당자가 승인',sheet='sd-biz',state='biz-ok',n=2),dict(label='보증보험이 필요하면 금액과 기간을 정해 신청',sheet='sd-biz',state='biz-ins',n=3)]],
  questions=[Q('거절 사유 목록','선택 항목은 **예시**입니다. 운영팀과 정해야 합니다.'),Q('처리 권한','승인·거절·정산 변경을 **모든 담당자**에게 열지, 담당 업무별로 나눌지 정해야 합니다.')])
 # 보증보험
 IA = ['미갱신 처리','동의완료 처리','보증보험 신청']
@@ -365,27 +364,26 @@ d_ins = sheet('sd-ins','보증보험','보증보험','판매자통합관리 > �
   A(1,'SGI 회신','SGI가 보완을 요청하거나 거절하면 내용을 표시합니다.'),A(2,'처리 버튼','담당자가 판매자와 확인하고 보증보험 신청을 다시 누릅니다. 동의 안내부터 다시 진행합니다.')),
  SCR('ins-on','심사완료·가입완료', insb('D',(c('가입완료','k'),'신규','3,000만 원','2년','2027-11-30','업종심사'),[('가입 확인','심사완료, 정산가능으로 변경','시스템','2025-11-30 11:00'),('신청서 발송','SGI에 메일 발송','시스템','2025-11-28 15:30'),('동의완료','판매자가 동의완료를 눌렀습니다.','판매자','2025-11-28 15:29')],[],IA[2:],{'prog':1,'act':2}),
   A(1,'가입 확인','SGI 조회에서 가입이 확인되면 담당자가 누르지 않아도 심사완료, 정산가능으로 바뀝니다.'),A(2,'처리 버튼','증액이 필요하면 보증보험 신청을 누릅니다.')),
- SCR('ins-need','심사완료·기준초과', insH({'cur':1,'prog':2,'act':3}),
-  A(1,'보증보험','보증보험 없이 이용하다가 결제 금액이 기준을 넘은 판매자입니다.'),A(2,'기준초과','건당 결제 50만 원 초과 또는 월 매출 500만 원 초과이면 표시합니다.','정산여부는 자동으로 바꾸지 않습니다.'),
-  A(3,'처리 버튼',go('담당자가 판매자와 통화해 보증보험이 필요하면 보증보험 신청을 누릅니다.','sd-ins','insreq'))),
- SCR('ins-soon','심사완료·만료예정', insb('B',(c('만료예정','o'),'신규','1,000만 원','1년','2027-01-20','업종심사'),[('만료예정','만료 1개월 전입니다.','시스템','2026-12-20 00:00'),('가입 확인','1,000만 원, 1년','시스템','2026-01-20 11:00')],[],(IA[0],IA[2]),{'prog':1,'act':2}),
-  A(1,'만료예정','만료 1개월 전부터 표시합니다.'),A(2,'처리 버튼','갱신: 보증보험 신청','갱신하지 않음: 미갱신 처리')),
- SCR('expired','심사완료·기간만료', insP({'cur':1,'act':2}),
-  A(1,'보증보험','기간이 끝나도 정산여부는 자동으로 바꾸지 않습니다. 담당자가 매출과 업종을 확인하고 정합니다.'),A(2,'처리 버튼','갱신: 보증보험 신청',go('갱신하지 않음: 미갱신 처리','sd-ins','norenew'),go('정산을 막아야 하면 결제·정산에서 정산 변경을 누릅니다.','sd-pay','settle'))),
- SCR('insreq','보증보험 신청', insH(None,P_ins('H','30,000,000')), *INSA, A(4,'버튼 - 신청','회신대기(동의대기)로 바뀌고 판매자에게 SGI 동의 안내를 자동으로 보냅니다. 진행단계는 심사완료를 유지합니다.'), modal=True),
+ SCR('ins-need','심사완료·검토필요', insH({'cur':1,'prog':2,'act':3}),
+  CS(1,'보증보험',[('기준초과',None),('만료예정','ins-soon'),('기간만료','expired')],'기준초과: 보증보험 없이 이용하다가 건당 결제 50만 원 또는 월 매출 500만 원을 넘은 판매자입니다.','만료예정: 만료 3개월 전부터 표시합니다.','기간만료: 보증보험 기간이 끝난 판매자입니다.'),
+  A(2,'진행이력','기준을 넘거나 만료된 일시를 표시합니다. 정산여부는 자동으로 바꾸지 않습니다.'),
+  A(3,'처리 버튼',go('담당자가 판매자와 통화해 필요하면 보증보험 신청을 누릅니다. 증액과 갱신도 같습니다.','sd-ins','insreq'),go('갱신하지 않으면 미갱신 처리를 누릅니다.','sd-ins','norenew'),go('정산을 막아야 하면 결제·정산에서 정산 변경을 누릅니다.','sd-pay','settle'))),
+ SCR('ins-soon','만료예정', insb('B',(c('만료예정','o'),'신규','1,000만 원','1년','2027-01-20','업종심사'),[('만료예정','만료 3개월 전입니다.','시스템','2026-10-20 00:00'),('가입 확인','1,000만 원, 1년','시스템','2026-01-20 11:00')],[],(IA[0],IA[2]),{'cur':1,'prog':2,'act':3}), of='ins-need'),
+ SCR('expired','기간만료', insP({'cur':1,'prog':2,'act':3}), of='ins-need'),
+ SCR('insreq','보증보험 신청', insH(None,P_ins('H','30,000,000')), *INSA, A(3,'버튼 - 신청',go('회신대기(동의대기)로 바뀌고 판매자에게 동의 안내를 자동으로 보냅니다. 진행단계는 심사완료를 유지합니다.','sf-agree')), modal=True),
  SCR('agree-al','동의완료 처리', insJ(None,alert('판매자의 SGI 동의를<br>확인하셨습니까?')),
   A(1,'문구',dict(t='안내 문구 ',copy='판매자의 SGI 동의를 확인하셨습니까?')),A(2,'버튼 - 확인','SGI에 신청서를 보내고 자동처리중(SGI심사중)으로 바뀝니다. 확인한 담당자와 일시를 남깁니다.'), alarm=True),
  SCR('norenew','미갱신 처리', insP(None,alert('보증보험을 갱신하지 않고<br>종료하시겠습니까?')),
   A(1,'문구',dict(t='안내 문구 ',copy='보증보험을 갱신하지 않고 종료하시겠습니까?')),A(2,'버튼 - 확인','보증보험 업무만 끝내고 보증보험 탭에서 숨깁니다. 정산여부는 바꾸지 않습니다.','이전 보증보험에 처리자와 일시를 남깁니다. 이후 기준을 넘으면 기준초과로 다시 표시합니다.'), alarm=True)],
- policyHtml='notes/policy-ins.html', flow=[[dict(label='업종심사: 판매자와 통화해 보증금액과 기간을 정함',sheet='sd-biz',state='d-biz',n=4),dict(label='담당자가 보증보험 신청, 판매자에게 동의 안내 자동 발송',sheet='sd-biz',state='biz-ins',n=4),dict(label='판매자가 SGI에서 동의한 뒤 동의완료를 누름',sheet='sd-ins',state='d-ins',n=2),dict(label='시스템이 SGI에 신청서를 보내고 가입 여부 조회',sheet='sd-ins',state='ins-sgi',n=1),dict(label='가입이 확인되면 자동으로 심사완료, 정산가능',sheet='sd-ins',state='ins-on',n=1)],
-  [dict(label='이용 중 기준초과·만료예정·기간만료: 담당자가 확인',sheet='sd-ins',state='ins-need',n=3),dict(label='보증보험이 필요하면 신청하고 동의 안내부터 같은 순서로 진행',sheet='sd-ins',state='insreq',n=4)]],
+ policyHtml='notes/policy-ins.html', flow=[[dict(label='업종심사: 판매자와 통화해 보증금액과 기간을 정함',sheet='sd-biz',state='d-biz',n=4),dict(label='담당자가 보증보험 신청, 판매자에게 동의 안내 자동 발송',sheet='sd-biz',state='biz-ins',n=3),dict(label='판매자가 SGI에서 동의한 뒤 동의완료를 누름',sheet='sd-ins',state='d-ins',n=2),dict(label='시스템이 SGI에 신청서를 보내고 가입 여부 조회',sheet='sd-ins',state='ins-sgi',n=1),dict(label='가입이 확인되면 자동으로 심사완료, 정산가능',sheet='sd-ins',state='ins-on',n=1)],
+  [dict(label='이용 중 기준초과·만료예정·기간만료: 담당자가 확인',sheet='sd-ins',state='ins-need',n=3),dict(label='보증보험이 필요하면 신청하고 동의 안내부터 같은 순서로 진행',sheet='sd-ins',state='insreq',n=3)]],
  questions=[Q('사업자번호 없는 개인','SGI에 보낼 **첨부 서류**를 보증보험 담당자에게 확인해야 합니다.')])
 # 결제·정산
 FEE = [('신용카드','사용'),('법인카드','불가'),('카드리더',''),('휴대전화(직계약)','안함'),('휴대전화(실물)','안함'),('휴대전화(디지털)','안함'),('등록결제',''),('계좌이체','사용'),('가상계좌','안함'),('네이버페이','사용'),('카카오페이','불가'),('스마일페이','사용'),('위챗페이',''),('애플페이','사용'),('페이코','사용'),('내통장결제','사용'),('토스페이','사용'),('해외카드','')]
 def fee(l): return box(['결제수단','사용여부','수수료','RISK','정산일'], [(t,u,"0원" if t=="가상계좌" else "0.00%","" if t in ("가상계좌","계좌이체") else "0.00%","D+5" if t in ("신용카드","계좌이체","가상계좌") or "휴대" in t else "") for t,u in l])
 def pay(m=None, over=''):
     m = m or {}
-    return det('T','결제·정산', sec('정산','',kv(('정산여부',c(NO,'x')),('정산불가 사유','기타: 판매자 요청으로 정산 보류'),('정산 계좌','샘플은행 '+D['T']['acct']),('예금주','판매자T'),('처리자','담당자A'),('변경일시','2026-12-23 16:20')),m.get('set')) + sec('매출','',kv(('30일 매출','1,120,000원'),('건당 최대 결제','220,000원'),('조회일시','2026-12-28 09:00'),k3=True),m.get('sale')) + sec('결제수단별 수수료','',f'<div class="two">{fee(FEE[:9])}{fee(FEE[9:])}</div>',m.get('fee')) + sec('정산 변경이력','',box(['변경 전','변경 후','사유','처리자','일시'], [(OK,NO,"기타: 판매자 요청으로 정산 보류","담당자A","2026-12-23 16:20"),(NO,OK,"보증보험 가입 확인","시스템","2026-05-02 11:00")]),m.get('his')), over, m, acts(['정산 변경'],['정산 변경']))
+    return det('T','결제·정산', sec('정산','',kv(('정산여부',c(NO,'x')),('정산불가 사유','기타: 판매자 요청으로 정산 보류'),('정산 계좌','샘플은행 '+D['T']['acct']),('예금주','판매자T'),('처리자','담당자A'),('변경일시','2026-12-23 16:20')),m.get('set')) + sec('매출','',kv(('오늘','0원'),('이번 달','1,020,000원'),('30일 매출','1,120,000원'),('30일 결제건수','24건'),('건당 최대 결제','220,000원'),('조회일시','2026-12-28 09:00'),k3=True),m.get('sale')) + sec('결제수단별 수수료','',f'<div class="two">{fee(FEE[:9])}{fee(FEE[9:])}</div>',m.get('fee')) + sec('정산 변경이력','',box(['변경 전','변경 후','사유','처리자','일시'], [(OK,NO,"기타: 판매자 요청으로 정산 보류","담당자A","2026-12-23 16:20"),(NO,OK,"보증보험 가입 확인","시스템","2026-05-02 11:00")]),m.get('his')), over, m, acts(['정산 변경'],['정산 변경']))
 d_pay = sheet('sd-pay','결제·정산','결제·정산','판매자통합관리 > 판매자 > 결제·정산','bag',[
  SCR('d-pay','기본', pay({'set':1,'sale':2,'fee':3,'his':4,'act':5}),
   A(1,'정산','정산여부와 정산 계좌를 표시합니다.'),A(2,'매출','보증보험 기준(건당 50만 원, 월 500만 원)을 넘었는지 확인할 때 봅니다. 조회한 일시를 함께 표시합니다.'),
@@ -404,26 +402,26 @@ res = lambda ic, k, t: f'<div class="fit"><div class="mo"><div class="mt">페이
 files2 = '<div>· 신분증: 뒷자리 가림 필요<br>· 통장 사본: 예금주 확인 불가<br>· 추가 서류: 통신판매업 신고증이 필요합니다.</div>'
 talk = f'<div class="fit"><div class="talk"><div class="sub" style="margin-bottom:6px;color:var(--ink)">페이앱</div><div class="bub"><div class="bh">알림톡 도착</div>{M(1, "<b>서류 재제출 안내</b><div>판매자A님, 아래 서류를 다시 제출해 주세요.</div>"+files2, "div", "bt")}{M(2, "서류 제출하기", "div", "bb")}</div></div></div>'
 mail = f'<div class="fit"><div class="mail"><div class="mb"><div class="sub">보낸 사람: 페이앱 · 받는 사람: s01@sample.com</div>{M(1, "<h1 style=font-size:20px;line-height:28px>[페이앱] 서류 재제출 안내</h1><div style=margin-top:12px>판매자A님, 아래 서류를 다시 제출해 주세요.</div><div style=margin-top:12px>"+files2+"</div>")}{M(2, "서류 제출하기", "div", "big")}</div></div></div>'
-f_send = sheet('sf-send','안내 발송','파일 제출 안내','판매자 상세 > 계약·서류 > 파일재요청 > 판매자에게 발송','bell',[SCR('mail','이메일', mail,A(1,'본문','알림톡과 같은 내용을 보냅니다.'),A(2,'버튼 - 서류 제출하기',go('파일 제출 페이지를 엽니다.','sf-submit')),fit=960)],
- [SCR('talk','알림톡', talk,A(1,'본문','담당자가 고른 파일과 사유를 모두 표시합니다.'),A(2,'버튼 - 서류 제출하기',go('파일 제출 페이지를 엽니다. 로그인은 필요하지 않습니다.','sf-submit')),fit=390)],
+f_send = sheet('sf-send','안내 발송','서류 제출 안내','판매자 상세 > 계약·서류 > 서류 재요청 > 판매자에게 발송','bell',[SCR('mail','이메일', mail,A(1,'본문','알림톡과 같은 내용을 보냅니다.'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지를 엽니다.','sf-submit')),fit=960)],
+ [SCR('talk','알림톡', talk,A(1,'본문','담당자가 고른 파일과 사유를 모두 표시합니다.'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지를 엽니다. 로그인은 필요하지 않습니다.','sf-submit')),fit=390)],
  policyHtml='notes/policy-submit.html')
 agt = f'<div class="fit"><div class="talk"><div class="sub" style="margin-bottom:6px;color:var(--ink)">페이앱</div><div class="bub"><div class="bh">알림톡 도착</div>{M(1, "<b>보증보험 동의 안내</b><div>판매자J님, 보증보험 가입을 위해 SGI서울보증에서 개인정보 동의가 필요합니다.</div><div>보증금액 5,000만 원<br>보증기간 2년</div><div>동의를 마친 뒤 아래 동의완료를 눌러 주세요.</div>", "div", "bt")}{M(2, "SGI 동의하러 가기", "div", "bb")}<div style="height:12px"></div>{M(3, "동의완료", "div", "bb")}</div></div></div>'
 f_agr = sheet('sf-agree','보증보험 동의','보증보험 동의 안내','판매자 상세 > 보증보험 신청 > 판매자에게 발송','shield',None,[
- SCR('agr','알림톡', agt,A(1,'본문','보증보험을 신청하면 자동으로 보냅니다. 담당자가 입력한 보증금액과 보증기간을 표시합니다.'),A(2,'버튼 - SGI 동의하러 가기','SGI서울보증 동의 화면을 엽니다. 동의는 판매자가 SGI에서 직접 합니다.'),A(3,'버튼 - 동의완료','SGI에서 동의를 마친 뒤 누릅니다.'),fit=390),
+ SCR('agr','알림톡', agt,A(1,'본문','보증보험을 신청하면 자동으로 보냅니다. 담당자가 입력한 보증금액과 보증기간을 표시합니다.'),A(2,'버튼 - SGI 동의하러 가기','SGI서울보증 조회동의 화면을 엽니다.','메뉴: 보험계약체결용 필수동의 > 개인용 또는 개인사업자용'),A(3,'버튼 - 동의완료','SGI에서 동의를 마친 뒤 누릅니다.'),fit=390),
  SCR('agrok','동의완료', res('✓','','동의완료가 접수되었습니다.'),A(1,'문구',go('SGI에 신청서를 자동으로 보내고 자동처리중(SGI심사중)으로 바뀝니다.','sd-ins','ins-sgi')),A(2,'버튼 - 팬톡 문의','팬톡 상담을 엽니다.'),fit=390)],
- policyHtml='notes/policy-agree.html', questions=[Q('SGI 동의 주소','SGI 동의 화면의 **정확한 주소와 메뉴 이름**을 SGI에 확인해야 합니다.')])
-f_sub = sheet('sf-submit','파일 제출','파일 제출','알림톡·이메일 > 서류 제출하기','phone',None,[
- SCR('one','1개', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('통장 사본','예금주 확인 불가','통장사본_2.jpg')) + M(2, '제출', 'div', 'big')),A(1,'요청 파일','담당자가 요청한 파일과 사유를 표시합니다. 사진을 찍거나 파일을 선택합니다.'),A(2,'버튼 - 제출','제출하면 서류확인의 자동처리중(AI서류검사)으로 바뀝니다. 실패하면 첨부한 파일을 유지합니다.'),fit=390),
- SCR('many','2개 이상', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('신분증','뒷자리 가림 필요','신분증.jpg') + '<div style="height:12px"></div>' + card('통장 사본','예금주 확인 불가','')) + M(2, '제출', 'div', 'big off')),A(1,'요청 파일','요청한 파일 수만큼 이어서 표시하고 파일마다 따로 첨부합니다.'),A(2,'버튼 - 제출','모든 파일을 첨부해야 활성화됩니다.'),fit=390),
+ policyHtml='notes/policy-agree.html')
+f_sub = sheet('sf-submit','서류 제출','서류 제출','알림톡·이메일 > 서류 제출하기','phone',None,[
+ SCR('one','서류 제출', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('통장 사본','예금주 확인 불가','통장사본_2.jpg')) + M(2, '제출', 'div', 'big')),CS(1,'요청 서류',[('단건 제출',None),('복수건 제출','many')],'담당자가 요청한 서류와 사유를 표시합니다. 사진을 찍거나 파일을 선택합니다.','요청한 서류가 여러 건이면 서류마다 따로 첨부합니다.'),A(2,'버튼 - 제출','요청한 서류를 모두 첨부해야 활성화됩니다. 누르면 서류확인의 자동처리중(AI서류검사)으로 바뀝니다.','실패하면 첨부한 파일을 유지합니다.'),fit=390),
+ SCR('many','복수건 제출', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('신분증','뒷자리 가림 필요','신분증.jpg') + '<div style="height:12px"></div>' + card('통장 사본','예금주 확인 불가','')) + M(2, '제출', 'div', 'big off')),fit=390,of='one'),
  SCR('fin','제출 완료', res('✓','','제출이 완료되었습니다.'),A(1,'문구','제출한 링크는 다시 사용할 수 없습니다.'),A(2,'버튼 - 팬톡 문의','팬톡 상담을 엽니다.'),fit=390),
  SCR('expire','링크 만료', res('!','x','만료된 링크입니다.'),A(1,'문구','기한이 지났거나 이미 제출했거나 담당자가 요청을 취소한 경우 표시합니다.'),A(2,'버튼 - 팬톡 문의','팬톡 상담을 엽니다.'),fit=390)],
- policyHtml='notes/policy-submit.html', questions=[Q('링크 사용 기간','파일 제출 링크를 며칠 동안 열어 둘지 정해야 합니다.'),Q('본인 확인','링크만으로 제출하게 할지, 전화번호 뒷자리 등 **간단한 확인**을 추가할지 정해야 합니다.')])
+ policyHtml='notes/policy-submit.html', questions=[Q('링크 사용 기간','서류 제출 링크를 며칠 동안 열어 둘지 정해야 합니다.'),Q('본인 확인','링크만으로 제출하게 할지, 전화번호 뒷자리 등 **간단한 확인**을 추가할지 정해야 합니다.')])
 # ═════════ 저장
 (R/'pages').mkdir(exist_ok=True); (R/'notes').mkdir(exist_ok=True)
 for f in list((R/'pages').glob('*')) + list((R/'notes').glob('*')): f.unlink()
 for k, h in P.items(): (R/f'pages/{k}.html').write_text(h, encoding='utf-8')
 spec = dict(title='페이앱 운영센터 화면 기획', version='v1.0', date='2026-12-28', revisions=[dict(version='v1.0', date='2026-12-28', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
- dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title=t, kind='html', htmlFile=f'notes/{f}.html', open=True) for t, f in (('업무 흐름','ov-flow'),('처리상태','ov-status'),('정산여부','ov-settle'),('보증보험 절차','ov-ins'))])]),
+ dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title=t, kind='html', htmlFile=f'notes/{f}.html', open=True) for t, f in (('업무 흐름','ov-flow'),('처리상태','ov-status'),('서류 검사결과','ov-doc'),('정산여부','ov-settle'),('보증보험상태','ov-insst'),('보증보험 절차','ov-ins'))])]),
  dict(id='sellers', title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
  dict(id='detail', title='판매자 상세', icon='layout-split', sheets=[d_info, d_doc, d_biz, d_ins, d_pay, d_memo]),
  dict(id='submit', title='판매자 화면', icon='phone', sheets=[f_send, f_sub, f_agr])])
@@ -433,26 +431,53 @@ T = lambda h, rows: '<div class="table-wrap"><table><thead><tr>' + ''.join(f'<th
 L = lambda *rows: '<div class="plist">' + ''.join(f'<div class="plist-row"><span class="plist-k">{k}</span><div class="plist-v">{v}</div></div>' for k, v in rows) + '</div>\n'
 s = lambda t: f'<strong>{t}</strong>'
 N('ov-flow', T(['단계','시스템이 하는 일','담당자가 하는 일','다음 단계'], [
- [s('서명대기'),'계약서 발송','발송실패·서명기간만료 확인, 메일·우편 계약서 등록','서명과 서류 제출이 끝나면 자동으로 서류확인'],
- [s('서류확인'),'계약서와 판매자 매칭, AI 서류 검사','AI가 판단하지 못한 서류 확인, 파일재요청','검사 통과 또는 검토완료 시 업종심사'],
+ [s('서명대기'),'계약서 발송','발송실패·서명기간만료 확인, 메일·우편 서류 등록','서명과 서류 제출이 끝나면 자동으로 서류확인'],
+ [s('서류확인'),'계약서와 판매자 매칭, AI 서류 검사','AI가 판단하지 못한 서류 확인, 서류 재요청','검사 통과 또는 검토완료 시 업종심사'],
  [s('업종심사'),'AI 업종 조사','승인, 보증보험 신청, 거절 중 결정','승인·거절은 심사완료, 보증보험 신청은 보증보험'],
  [s('보증보험')+'<br>필요한 판매자만','동의 안내, SGI 신청, 가입 확인','금액·기간 결정, 동의하지 않은 판매자 확인','가입이 확인되면 자동으로 심사완료'],
  [s('심사완료'),'정산 반영, 보증보험 만료 확인','정산 변경, 갱신·미갱신 결정, 재심사','-']]))
-N('ov-status', T(['처리상태','누구 차례','사유 (시스템이 자동 표시)'], [
- [s(RV),'담당자','발송실패, 서명기간만료, 판독불가, 정보불일치, 서명자불일치, 업종확인, 조사실패, 기준초과, 한도초과, 갱신확인, SGI보완요청, 반영실패'],
- [s(AP),'담당자 (승인만 하면 됨)','-'],[s(WT),'판매자','서명대기, 파일재요청, 동의대기'],[s(AU),'시스템, SGI','AI서류검사, AI업종조사, SGI심사중']]))
+DOCST = T(['검사결과','기준','다음'], [
+ ['검사중','AI가 서류를 확인하는 중','결과에 따라 자동 변경'],
+ ['일치','서류 종류가 맞고, 읽은 값이 계약서·가입 정보와 모두 같음','모든 서류가 일치하면 업종심사'],
+ ['정보불일치','읽은 값이 계약서·가입 정보와 다름 (은행, 계좌번호, 예금주, 상호, 대표자, 등록번호)','서류 재요청 또는 직접확인'],
+ ['판독불가','흐림, 빛 반사, 잘림, 암호 파일로 글자를 읽지 못했거나 서류 종류를 알 수 없음','담당자가 직접확인 또는 서류 재요청'],
+ ['서류누락','판매자 구분에 필요한 서류가 없음','서류 재요청'],
+ ['재요청','판매자에게 다시 요청하고 기다리는 중','제출하면 검사중'],
+ ['확인완료','담당자가 직접확인을 누름','모든 서류가 일치·확인완료이면 검토완료 가능']])
+N('ov-status', T(['진행단계','처리상태','사유','표시 기준','다음'], [
+ [s('서명대기'),WT,'서명대기','계약서를 보냈고 판매자가 서명하지 않음','서명하면 서류확인'],
+ ['',RV,'발송실패','이메일 오류로 계약서가 나가지 않음','이메일 수정 후 재발송'],
+ ['',RV,'서명기간만료','유캔싸인 서명 유효기간이 끝남','재발송'],
+ [s('서류확인'),AU,'AI서류검사','AI가 서류를 검사하는 중','통과하면 업종심사'],
+ ['',RV,'판독불가','AI가 글자나 서류 종류를 읽지 못함','직접확인 또는 서류 재요청'],
+ ['',RV,'정보불일치','서류와 계약서·가입 정보가 다름','직접확인 또는 서류 재요청'],
+ ['',WT,'서류재요청','판매자에게 서류를 다시 요청함','제출하면 AI서류검사'],
+ [s('업종심사'),AU,'AI업종조사','AI가 업종을 조사하는 중','승인대기 또는 업종확인'],
+ ['',AP,'-','AI가 문제를 찾지 못함','승인하면 심사완료'],
+ ['',RV,'업종확인','AI가 확인이 필요하다고 판단함','승인, 보증보험 신청, 거절'],
+ ['',RV,'조사실패','AI 조사가 끝나지 않음','담당자가 직접 확인'],
+ [s('보증보험'),WT,'동의대기','판매자의 SGI 동의를 기다림','동의완료 후 SGI 신청'],
+ ['',AU,'SGI심사중','SGI에 신청서를 보내고 가입을 기다림','가입 확인되면 심사완료'],
+ ['',RV,'SGI보완요청','SGI가 보완을 요청하거나 거절함','다시 신청 또는 거절'],
+ [s('심사완료'),'-','-','처리할 일이 없음','-'],
+ ['',RV,'기준초과','보증보험 없이 건당 50만 원 또는 월 500만 원을 넘음','보증보험 신청'],
+ ['',RV,'한도초과','매출이 가입한 보증금액을 넘음','증액 신청'],
+ ['',RV,'갱신확인','보증보험이 만료예정이거나 기간만료됨','갱신 신청 또는 미갱신 처리'],
+ ['',RV,'반영실패','정산 변경이 페이앱에 반영되지 않음','다시 처리']]))
+N('ov-doc', DOCST)
+N('ov-insst', T(['보증보험상태','기준'], [['-','보증보험이 필요 없음'],['가입필요','새로 가입하거나 증액해야 함'],['가입완료','가입이 확인됐고 만료까지 3개월 넘게 남음'],['만료예정','만료까지 3개월 이하로 남음'],['기간만료','보증보험 기간이 끝남']]))
 N('ov-settle', T(['정산여부','기준','사유'], [[s(OK),'업종심사에서 승인했거나 보증보험 가입이 확인된 판매자','-'],[s(NO),'정산이 나가지 않는 판매자','시스템 지정: 심사미완료<br>담당자 선택: 심사거절, 보증보험가입필요, 보증보험기간만료, 민원 확인 등<br>기타: 직접 입력']]))
-N('policy-list', L(('공통 구성','검색 조건과 컬럼은 모든 탭이 같습니다. 체크박스와 선택승인은 업종심사에만 표시합니다.'),('쓰지 않는 조건','탭에서 쓰지 않는 검색 조건은 비활성으로 표시합니다. 선택한 조건이 이동한 탭에서 비활성이면 전체로 되돌립니다.'),('개인정보','목록은 이름, 전화번호, 계좌번호를 일부 가리고, 상세는 전체를 표시합니다. 등록번호 등 사업자 정보는 가리지 않습니다.'),('일시 표시','일시는 2026-12-31 23:59, 날짜는 2026-12-31 형식으로 표시합니다.'),('탭 이동','단계가 바뀌면 이전 탭에서 사라지고 다음 탭에 표시됩니다.'),('보증보험 탭','이용 중인 판매자에게 보증보험 업무가 생기면 심사완료와 함께 표시하고, 업무가 끝나면 보증보험 탭에서만 사라집니다. 보증보험이 필요 없는 판매자는 표시하지 않습니다.'),('기본 정렬','검토필요·승인대기 → 회신대기 → 자동처리중, 같은 상태에서는 오래된 순'),('빈 값','값이 없는 항목은 하이픈(-)으로 표시합니다.'),('동시 처리','다른 담당자가 먼저 처리했으면 최신 상태를 다시 불러오고 안내합니다.')))
-N('policy-register', L(('등록 대상','우편 계약서, 자동으로 들어오지 않은 유캔싸인·메일 계약서'),('유캔싸인 발송 후 접수','가입할 때 유캔싸인을 보냈더라도 메일·우편 계약서를 먼저 받으면 그 계약서로 진행하고 유캔싸인 계약서는 더 이상 보내지 않습니다.'),('검사','자동 접수와 같은 AI 서류 검사를 거칩니다.'),('기록','접수 경로, 등록한 담당자, 일시를 남깁니다.')))
-N('policy-assign', L(('자동 지정','유캔싸인·메일 계약서의 등록번호, 상호, 전화번호, 이메일로 판매자를 찾아 1명이면 자동으로 지정합니다.'),('판매자미확인','일치하는 판매자가 없거나 2명 이상인 계약서입니다.'),('아직 가입하지 않은 판매자','미확인에 두면 이후 가입한 판매자와 자동으로 다시 비교하고, 1명으로 확인되면 지정합니다. 가입하지 않을 계약서는 반려로 종료합니다.'),('기록','지정, 반려한 계약서는 삭제하지 않고 처리완료에서 조회합니다.')))
+N('policy-list', L(('공통 구성','검색 조건과 컬럼은 모든 탭이 같습니다. 체크박스와 선택승인은 업종심사에만 표시합니다.'),('쓰지 않는 조건','탭에서 쓰지 않는 검색 조건은 비활성으로 표시합니다. 선택한 조건이 이동한 탭에서 비활성이면 전체로 되돌립니다.'),('개인정보','목록은 이름, 전화번호, 계좌번호를 일부 가리고, 상세는 전체를 표시합니다. 등록번호 등 사업자 정보는 가리지 않습니다.'),('일시 표시','일시는 2026-12-31 23:59, 날짜는 2026-12-31 형식으로 표시합니다.'),('탭 이동','단계가 바뀌면 이전 탭에서 사라지고 다음 탭에 표시됩니다.'),('보증보험 탭','이용 중인 판매자에게 보증보험 업무가 생기면 심사완료와 함께 표시하고, 업무가 끝나면 보증보험 탭에서만 사라집니다. 보증보험이 필요 없는 판매자는 표시하지 않습니다.'),('정렬','모든 탭이 가입일 최신순입니다. 가입일, 30일 매출 컬럼명을 누르면 정렬을 바꿉니다.'),('빈 값','값이 없는 항목은 하이픈(-)으로 표시합니다.'),('동시 처리','다른 담당자가 먼저 처리했으면 최신 상태를 다시 불러오고 안내합니다.')))
+N('policy-register', L(('등록 대상','우편 서류, 자동으로 들어오지 않은 유캔싸인·메일 서류'),('유캔싸인 발송 후 접수','가입할 때 유캔싸인을 보냈더라도 메일·우편 서류를 먼저 받으면 그 서류로 진행하고 유캔싸인 계약서는 더 이상 보내지 않습니다.'),('검사','자동 접수와 같은 AI 서류 검사를 거칩니다.'),('기록','접수 경로, 등록한 담당자, 일시를 남깁니다.')))
+N('policy-assign', L(('자동 지정','유캔싸인·메일 서류의 등록번호, 상호, 전화번호, 이메일로 판매자를 찾아 1명이면 자동으로 지정합니다.'),('판매자미확인','일치하는 판매자가 없거나 2명 이상인 서류입니다.'),('아직 가입하지 않은 판매자','미확인에 두면 이후 가입한 판매자와 자동으로 다시 비교하고, 1명으로 확인되면 지정합니다. 가입하지 않을 서류는 반려로 종료합니다.'),('기록','지정, 반려한 서류는 삭제하지 않고 처리완료에서 조회합니다.')))
 N('policy-detail', L(('구성','탭과 항목은 모든 단계에서 같습니다. 값이 없으면 하이픈(-), 목록이 비어 있으면 “데이터가 없습니다.”로 표시합니다.'),('버튼','위치를 바꾸거나 숨기지 않고, 쓸 수 없으면 비활성으로 표시합니다.'),('기본 탭','서명대기·서류확인은 계약·서류, 업종심사는 업종심사, 보증보험은 보증보험, 심사완료는 기본정보를 먼저 엽니다.')))
 N('policy-doc', T(['상황','버튼','처리'], [
- [s('첨부 파일이 잘못됨')+'<br>흐림, 가림, 다른 서류','파일재요청','판매자에게 해당 파일만 다시 요청합니다. 계약서는 그대로 둡니다.'],
+ [s('첨부 파일이 잘못됨')+'<br>흐림, 가림, 다른 서류','서류 재요청','판매자에게 해당 파일만 다시 요청합니다. 계약서는 그대로 둡니다.'],
  [s('계약서 작성이 틀림')+'<br>금액, 상호, 서명자','계약서 재발송','새 계약서를 보내 처음부터 다시 서명받습니다. 서명대기로 돌아가고 이전 계약서는 이력에 남습니다.'],
- [s('파일을 이미 받음')+'<br>우편, 메일','계약서 수동등록','판매자에게 요청하지 않고 담당자가 받은 파일을 올립니다.'],
- [s('모두 확인됨'),'검토완료','업종심사로 이동합니다.']]) + L(('대조 결과','계약서, 첨부 서류, 가입 정보의 값이 모두 같으면 일치입니다. 값이 다르면 정보불일치, AI가 값을 읽지 못하면 판독불가입니다.'),('직접확인','정보불일치와 판독불가는 담당자가 원본을 보고 직접확인을 누릅니다. 확인한 담당자와 일시를 남깁니다.'),('다시 받은 파일','서류마다 최근 파일 1건만 목록에 표시하고, 이전 파일은 제출 횟수를 눌러 확인합니다.'),('서명 유효기간','만료 전 알림은 유캔싸인 설정으로 보냅니다. 만료되면 검토필요(서명기간만료)로 표시하고 담당자가 재발송합니다.'),('업종심사 이후','서류 오류를 발견해도 진행단계를 되돌리지 않습니다. 담당자가 파일을 다시 받아 확인하고 메모를 남깁니다.'),('자동 요청','AI가 잘못된 파일이라고 확실히 판단하면 파일재요청을 자동으로 보냅니다. 판독불가는 담당자가 먼저 확인합니다.')))
+ [s('파일을 이미 받음')+'<br>우편, 메일','서류 수동등록','판매자에게 요청하지 않고 담당자가 받은 파일을 올립니다.'],
+ [s('모두 확인됨'),'검토완료','업종심사로 이동합니다.']]) + DOCST + L(('직접확인','정보불일치와 판독불가는 담당자가 원본을 보고 직접확인을 누릅니다. 확인한 담당자와 일시를 남깁니다.'),('다시 받은 파일','서류마다 최근 파일 1건만 목록에 표시하고, 이전 파일은 제출 횟수를 눌러 확인합니다.'),('서명 유효기간','기본 14일이며, 만료 전 알림은 유캔싸인의 만료 전 재알림 기능으로 보냅니다. 만료되면 검토필요(서명기간만료)로 표시하고 담당자가 재발송합니다.'),('업종심사 이후','서류 오류를 발견해도 진행단계를 되돌리지 않습니다. 담당자가 파일을 다시 받아 확인하고 메모를 남깁니다.'),('구분별 제출서류','법인사업자: 계약서, 법인인감증명서, 사업자등록증, 법인 통장 사본<br>개인사업자: 계약서, 사업자등록증, 신분증(앞/뒷면), 통장 사본<br>개인: 계약서, 신분증(앞/뒷면), 통장 사본'),('자동 요청','AI가 잘못된 파일이라고 확실히 판단하면 서류 재요청을 자동으로 보냅니다. 판독불가는 담당자가 먼저 확인합니다.')))
 N('policy-biz', L(('조사 항목','판매 업종, 상거래 형태, 판매 채널, 업력, 조사 의견을 정리합니다. 가입할 때 입력한 홈페이지와 사용 목적을 바탕으로 조사합니다.'),('AI 판단','문제를 찾지 못하면 승인대기, 확인이 필요하면 검토필요로 표시합니다. 승인대기도 담당자가 승인해야 심사완료로 이동합니다.'),('보증보험 결정','보증보험이 필요한지는 담당자가 판매자와 통화해 결정합니다. AI나 시스템이 결정하지 않습니다.'),('재심사','거절한 판매자를 다시 심사할 때 사용합니다. AI 업종조사를 다시 실행합니다.')))
-N('policy-agree', L(('발송','담당자가 보증보험 신청을 누르면 자동으로 보냅니다.'),('동의완료','SGI 동의 여부는 시스템에서 조회할 수 없습니다. 판매자가 누른 동의완료 또는 담당자의 동의완료 처리를 기준으로 진행합니다.'),('대상','신규, 증액, 갱신을 신청할 때마다 다시 동의받습니다.')))
+N('policy-agree', L(('발송','담당자가 보증보험 신청을 누르면 자동으로 보냅니다.'),('동의완료','SGI 동의 여부는 시스템에서 조회할 수 없습니다. 판매자가 누른 동의완료 또는 담당자의 동의완료 처리를 기준으로 진행합니다.'),('대상','개인, 개인사업자가 신규, 증액, 갱신을 신청할 때마다 동의받습니다. 법인은 동의 없이 바로 신청합니다.')))
 N('ov-ins', T(['순서','누가','하는 일','처리상태'], [
  ['1. 가입 결정','담당자','업종심사에서 판매자와 통화해 보증금액과 보증기간을 정하고 보증보험 신청을 누름','업종심사 · 검토필요'],
  ['2. 동의 안내','시스템','판매자에게 SGI 동의 방법을 알림톡으로 보냄','보증보험 · 회신대기(동의대기)'],
@@ -460,7 +485,7 @@ N('ov-ins', T(['순서','누가','하는 일','처리상태'], [
  ['4. SGI 신청','시스템','SGI에 신청서를 메일로 보냄','보증보험 · 자동처리중(SGI심사중)'],
  ['5. 서명, 납부','판매자','SGI 안내에 따라 전자서명하고 보험료를 냄','보증보험 · 자동처리중(SGI심사중)'],
  ['6. 가입 확인','시스템','SGI를 주기적으로 조회해 가입이 확인되면 정산가능으로 바꿈','심사완료']]))
-N('policy-ins', L(('대상','업종심사에서 담당자가 정한 판매자, 이용 중 건당 결제 50만 원 또는 월 매출 500만 원을 넘은 판매자, 보증금액을 넘은 판매자'),('기준초과·한도초과','기준을 넘어도 정산여부를 자동으로 바꾸지 않습니다. 담당자가 확인하고 보증보험 신청 또는 정산 변경을 선택합니다.'),('만료예정','만료 1개월 전부터 표시합니다.'),('기간만료','정산여부를 자동으로 바꾸지 않습니다. 담당자가 갱신 또는 미갱신을 정합니다.'),('가입 확인','SGI 가입이 확인되면 담당자 승인 없이 심사완료, 정산가능으로 바뀝니다.'),('단계 유지','심사완료 판매자는 증액·갱신을 진행해도 진행단계를 바꾸지 않습니다.')))
+N('policy-ins', L(('대상','업종심사에서 담당자가 정한 판매자, 이용 중 건당 결제 50만 원 또는 월 매출 500만 원을 넘은 판매자, 보증금액을 넘은 판매자'),('기준초과·한도초과','기준을 넘어도 정산여부를 자동으로 바꾸지 않습니다. 담당자가 확인하고 보증보험 신청 또는 정산 변경을 선택합니다.'),('만료예정','만료 3개월 전부터 표시합니다.'),('기간만료','정산여부를 자동으로 바꾸지 않습니다. 담당자가 갱신 또는 미갱신을 정합니다.'),('가입 확인','SGI 가입이 확인되면 담당자 승인 없이 심사완료, 정산가능으로 바뀝니다.'),('단계 유지','심사완료 판매자는 증액·갱신을 진행해도 진행단계를 바꾸지 않습니다.')))
 N('policy-pay', L(('사유','정산불가로 바꾸려면 사유가 필요합니다.'),('수수료','결제수단마다 다르며 판매자별 설정값을 조회해 표시합니다. 이 화면에서는 수정하지 않습니다.'),('매출','보증보험 기준을 넘었는지 확인하는 값입니다. 조회일시를 함께 표시합니다.'),('반영 실패','결제 시스템에 반영되지 않으면 이전 값을 유지하고 검토필요(반영실패)로 표시합니다.')))
-N('policy-submit', L(('발송','담당자가 파일재요청을 누르면 알림톡과 이메일로 보냅니다.'),('링크','요청마다 새로 만들고 해당 판매자의 요청 파일만 표시합니다. 제출하면 닫힙니다.')))
+N('policy-submit', L(('발송','담당자가 서류 재요청을 누르면 알림톡과 이메일로 보냅니다.'),('링크','요청마다 새로 만들고 해당 판매자의 요청 서류만 표시합니다. 제출하면 닫힙니다.')))
 print(len(P), '화면')
