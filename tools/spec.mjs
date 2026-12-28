@@ -116,7 +116,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
     if (sh.kind && !KIND[sh.kind]) fail(`sheet.kind는 new(신설) 또는 extend(확장)만 가능합니다: ${sh.kind}`);
     const kindTag = sh.kind ? badge(KIND[sh.kind]) : '';
     const stateChips = (states) => {
-      const chip = (x, i) => `<button type="button" class="fchip${i === 0 ? ' active' : ''}" data-state-btn="${esc(x.id)}">${icon(x.icon)}${esc(x.label)}</button>`;
+      const chip = (x, i) => `<button type="button" class="fchip${i === 0 ? ' active' : ''}" data-state-btn="${esc(x.id)}" data-state-devs="${(x.devs || []).join(' ')}">${icon(x.icon)}${esc(x.label)}</button>`;
       const out = [];
       for (let i = 0; i < states.length; i++) {
         const g = states[i].group;
@@ -124,12 +124,15 @@ export function renderSpec(spec, { dir, fail, warn }) {
         const idx = [];
         while (i < states.length && states[i].group === g) { idx.push(i); i++; }
         i--;
-        out.push(`<span class="menu" data-menu="${esc(g)}"><button type="button" class="fchip menu-btn" data-menu-btn="${esc(g)}" aria-haspopup="true">${icon('bell')}<span class="menu-label">${esc(g)} ▾</span></button><span class="menu-list" hidden>${idx.map((k) => `<button type="button" class="fchip" data-state-btn="${esc(states[k].id)}" data-menu-label="${esc(states[k].label)}">${esc(states[k].label)}</button>`).join('')}</span></span>`);
+        out.push(`<span class="menu" data-menu="${esc(g)}"><button type="button" class="fchip menu-btn" data-menu-btn="${esc(g)}" aria-haspopup="true">${icon('bell')}<span class="menu-label">${esc(g)} ▾</span></button><span class="menu-list" hidden>${idx.map((k) => `<button type="button" class="fchip" data-state-btn="${esc(states[k].id)}" data-state-devs="${(states[k].devs || []).join(' ')}" data-menu-label="${esc(states[k].label)}">${esc(states[k].label)}</button>`).join('')}</span></span>`);
       }
       return out.join('');
     };
+    // 상태 칩은 PC·모바일 상태를 id 기준으로 합쳐 한 줄로 보여 준다(칩을 누르면 해당 상태가 있는 기기로 전환)
+    const merged = [];
+    keys.filter((k) => devs[k]).forEach((k) => (devs[k].states || []).forEach((x) => { const m = merged.find((y) => y.id === x.id); if (m) m.devs.push(k); else merged.push({ ...x, devs: [k] }); }));
     const tools = `<div class="stage-tools">
-<div class="seg" role="group" aria-label="화면 상태">${stateChips(devs[d0]?.states || [])}</div>
+<div class="seg" role="group" aria-label="화면 상태">${stateChips(merged)}</div>
 <div class="seg dev" role="group" aria-label="디바이스">${keys.map((k) => `<button type="button" class="fchip${k === d0 ? ' active' : ''}" data-dev-btn="${k}"${devs[k] ? '' : ` disabled title="${k === 'pc' ? 'PC' : '모바일'} 화면 없음"`}>${icon(k === 'pc' ? 'monitor' : 'phone')}${k === 'pc' ? 'PC 화면' : '모바일 화면'}</button>`).join('')}</div></div>`;
     const allStates = keys.filter((k) => devs[k]).flatMap((k) => devs[k].states);
     const targets = new Set(allStates.flatMap((x) => [x.id, ...(x.overlays || []).map((o) => o.id)]));
@@ -189,7 +192,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
     const drawers = panels.filter(([, , body]) => body).map(([k, , body]) => `<div class="spec-drawer" data-panel="${k}">${body}</div>`).join('');
     const zoom = zoomTools(allStates.some((x) => !x.html));
     return `<section class="spec-sheet${first ? ' on' : ''}" data-sheet="${esc(sh.id)}">
-<div class="stage-row"><div class="stage-head"><div class="stage-caption"><h2>${esc(sh.title)}</h2>${kindTag}<span class="stage-info">${info}</span></div>${tools}</div><div class="stage-zoom">${zoom}</div></div>
+<div class="stage-row"><div class="stage-head"><div class="stage-caption"><h2>${esc(sh.title)}</h2>${kindTag}<span class="stage-info">${info}</span></div>${tools.replace(/<\/div>$/, `<div class="stage-zoom">${zoom}</div></div>`)}</div></div>
 <div class="spec-body"><div class="stage"><div class="viewport">${views}</div></div>
 <aside class="side" aria-label="화면 설명"><div class="side-head"><span>화면 설명</span></div><div class="side-scroll">${intro}${annos}</div></aside></div>
 ${drawers}${bar}</section>`;
@@ -242,8 +245,10 @@ $('.spec-chapter').forEach(function(ch){
     // 케이스 전환 중 다른 번호를 누르면 기본 화면으로 돌아간 뒤 해당 번호로 이동
     function pickN(n,fromMark){if(caseN&&n!==caseN&&caseNs.indexOf(n)<0)resetCase();focus(n,fromMark);}
     show();
-    $('[data-dev-btn]',sh).forEach(function(b){b.addEventListener('click',function(){if(b.disabled)return;dev=b.getAttribute('data-dev-btn');pick($('[data-dev-btn]',sh),b);show();});});
-    $('[data-state-btn]',sh).forEach(function(b){b.addEventListener('click',function(){st=b.getAttribute('data-state-btn');pick($('[data-state-btn]',sh),b);show();});});
+    function setDev(d){dev=d;$('[data-dev-btn]',sh).forEach(function(x){x.classList.toggle('active',x.getAttribute('data-dev-btn')===d);});}
+    function has(b,d){return(b.getAttribute('data-state-devs')||'').split(' ').indexOf(d)>=0;}
+    $('[data-dev-btn]',sh).forEach(function(b){b.addEventListener('click',function(){if(b.disabled)return;setDev(b.getAttribute('data-dev-btn'));var all=$('[data-state-btn]',sh),cur=all.filter(function(x){return x.getAttribute('data-state-btn')===st;})[0];if(!cur||!has(cur,dev)){var nx=all.filter(function(x){return has(x,dev);})[0];if(nx){st=nx.getAttribute('data-state-btn');pick(all,nx);}}show();});});
+    $('[data-state-btn]',sh).forEach(function(b){b.addEventListener('click',function(){if(!has(b,dev)){var d0=(b.getAttribute('data-state-devs')||'').split(' ')[0];if(d0)setDev(d0);}st=b.getAttribute('data-state-btn');pick($('[data-state-btn]',sh),b);show();});});
     $('.menu-btn',sh).forEach(function(g){g.addEventListener('click',function(e){e.stopPropagation();var l=g.parentNode.querySelector('.menu-list');var h=l.hidden;$('.menu-list').forEach(function(x){x.hidden=true;});l.hidden=!h;});});
     function ovl(id,on){$('.spec-view.on .ovl',sh).forEach(function(o){if(o.getAttribute('data-ovl')===id)o.hidden=!on;});}
     $('.ovl',sh).forEach(function(o){o.addEventListener('click',function(){o.hidden=true;});});
