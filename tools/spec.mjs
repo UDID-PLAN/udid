@@ -163,7 +163,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
       + ownLists.map((s) => `<ol class="annos${s.id === firstState ? ' on' : ''}" data-for="${esc(s.id)}">${s.annotations.map(annoLi).join('')}</ol>`).join('');
     const b = sh.blocks || {};
     const policyFile = b.policyHtml ?? ch.policyHtml;
-    const policyBody = policyFile ? (() => { const f = path.resolve(dir, policyFile); if (!fs.existsSync(f)) fail(`정책 본문 파일이 없습니다: ${policyFile}`); return fs.readFileSync(f, 'utf8'); })() : (b.policy && b.policy.length ? list(b.policy) : '');
+    const policyBody = policyFile ? (() => { const f = path.resolve(dir, policyFile); if (!fs.existsSync(f)) fail(`정책 본문 파일이 없습니다: ${policyFile}`); const h = fs.readFileSync(f, 'utf8'); if (/<table(?![^>]*class="[^"]*ptable)/.test(h)) fail(`${sh.id}: 정책 탭의 표는 .plist 또는 .ptable만 씁니다: ${policyFile}`); return h; })() : (b.policy && b.policy.length ? list(b.policy) : '');
     const rowsIn = b.flow ?? ch.flow ?? [];
     const rows = rowsIn.length && !Array.isArray(rowsIn[0]) ? [rowsIn] : rowsIn;
     const sheetIds = new Set((ch.sheets || []).map((x) => x.id));
