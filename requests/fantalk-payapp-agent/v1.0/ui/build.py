@@ -203,14 +203,13 @@ def search(q, total, on, n=None, ns=None, h=212, rows=None):
     t = f'<div class="sub" style="margin:10px 0 6px">검색 결과 {total}명</div><div class="scr" style="margin:0;height:{h}px;flex:none">' + tb(SH, [(f'<span class="rd{" y" if i==on else ""}"></span>',)+x for i, x in enumerate(rows or CAND)], on=on) + '</div>'
     return (M(n, s) if n else s) + (M(ns, t) if ns else t)
 radio = lambda opts, on: '<div class="g" style="gap:20px">' + ''.join(f'<span class="g"><span class="rd{" y" if x==on else ""}"></span>{x}</span>' for x in opts) + '</div>'
-reg = pop('서류 수동등록', f'<div class="two" style="grid-template-columns:3fr 2fr"><div><div class="lb">판매자</div>{search("0100", "328", 0, 1, 2, 420)}</div><div style="display:grid;gap:20px;align-content:start">{M(3, "<div class=lb>접수 경로</div>"+radio(["유캔싸인","메일","우편"],"우편"))}{M(4, "<div class=lb>서류 구분</div>"+radio(["전체 서류","일부 서류"],"전체 서류"))}' + M(5, '<div class="lb">파일</div><div class="opt"><div><span class="btn">파일 선택</span><span class="sub">PDF, JPG, PNG</span></div><div>계약서_스캔.pdf <span class="sub">4.2MB</span><span class="sp"></span>✕</div><div>통장사본.jpg <span class="sub">1.1MB</span><span class="sp"></span>✕</div></div>') + '</div></div>', b('취소') + b('등록','p',6), BIG)
+reg = pop('서류 수동등록', f'<div class="two" style="grid-template-columns:3fr 2fr"><div><div class="lb">판매자</div>{search("0100", "328", 0, 1, 2, 420)}</div><div style="display:grid;gap:20px;align-content:start">{M(3, "<div class=lb>접수 경로</div>"+radio(["유캔싸인","메일","우편"],"우편"))}' + M(4, '<div class="lb">파일</div><div class="opt"><div><span class="btn">파일 선택</span><span class="sub">PDF, JPG, PNG</span></div><div>계약서_스캔.pdf <span class="sub">4.2MB</span><span class="sp"></span>✕</div><div>통장사본.jpg <span class="sub">1.1MB</span><span class="sp"></span>✕</div></div>') + '</div></div>', b('취소') + b('등록','p',5), BIG)
 sh_reg = sheet('sl-register','서류 수동등록','서류 수동등록','판매자통합관리 > 서류 수동등록','doc-check',[SCR('reg','등록', lst('서명대기', KEYS['서명대기'], over=reg),
   A(1,'판매자 검색','2자 이상 입력하고 [검색]을 누릅니다. 전화번호는 4자리 이상 입력해야 합니다.'),
   A(2,'검색 결과','목록 안에서 스크롤하며 20명씩 이어서 불러옵니다. 1명을 선택합니다.','결과가 없으면 “데이터가 없습니다.”를 표시합니다.'),
   A(3,'접수 경로','유캔싸인 / 메일 / 우편 중 하나를 선택합니다.'),
-  A(4,'서류 구분','전체 서류: 계약서와 첨부 서류를 모두 새로 등록합니다.','일부 서류: 접수한 서류에 파일만 추가합니다.'),
-  A(5,'파일','여러 개를 한 번에 올릴 수 있습니다.'),
-  A(6,'버튼 - 등록','서류확인의 자동처리중(AI서류검사)으로 이동하고 유캔싸인 계약서는 더 이상 보내지 않습니다.','접수한 서류가 이미 있으면 바꿀지 확인합니다. 이전 서류는 이력에 남습니다.'))],
+  A(4,'파일','여러 개를 한 번에 올릴 수 있습니다. 서류 종류는 AI가 구분합니다.','이미 접수한 서류와 종류가 같으면 최근 파일로 바꾸고, 이전 파일은 제출서류에 남깁니다.'),
+  A(5,'버튼 - 등록','서류확인의 자동처리중(AI서류검사)으로 이동하고 유캔싸인 계약서는 더 이상 보내지 않습니다.'))],
  policyHtml='notes/policy-register.html', questions=[Q('파일 제한','파일당 최대 용량과 개수를 개발 확인 후 정해야 합니다.')])
 def plain(over, h):
     """세부 모달을 띄운 화면은 뒤쪽 모달의 번호를 지운다"""
@@ -314,7 +313,7 @@ d_doc = sheet('sd-doc','계약·서류','계약·서류','판매자통합관리 
 BA = ['재심사','거절','업종증빙 요청','보증보험 신청','승인']; NB = ('',)*7
 def bizb(k, ai, src, res=('',)*4, m=None, ev=()):
     m = m or {}
-    return sec('가입 정보','',kv(('홈페이지','https://sample-shop.example'),('사용 목적','쇼핑몰 결제')),m.get('join')) + sec('AI 업종조사','',kv(*zip(('판매 업종','상거래 형태','판매 채널','업력','AI 판단','조사일시'), ai[:6]))+'<div style="margin-top:-1px">'+kv(('조사 의견',ai[6]),one=True)+'</div>',m.get('ai')) + sec('업종증빙 자료','',box(['구분','내용','열기','접수일시'], [(a,t,"<span class='btn sm'>열기</span>" if o else '',w) for a,t,o,w in ev]),m.get('ev')) + sec('참고 링크','',box(['구분','내용','열기','확인일시'], [(a,t,"<span class='btn sm'>열기</span>",w) for a,t,w in src]),m.get('src')) + sec('심사결과','',kv(*zip(('결과','사유','처리자','처리일시'), res)), m.get('res'))
+    return sec('가입 정보','',kv(('홈페이지','https://sample-shop.example'),('사용 목적','쇼핑몰 결제')),m.get('join')) + sec('AI 업종조사','',kv(*zip(('판매 업종','상거래 형태','판매 채널','업력','AI 판단','조사일시'), ai[:6]))+'<div style="margin-top:-1px">'+kv(('조사 의견',ai[6]),one=True)+'</div>',m.get('ai')) + sec('AI 참고링크','',box(['구분','내용','열기','확인일시'], [(a,t,"<span class='btn sm'>열기</span>",w) for a,t,w in src]),m.get('src')) + sec('업종증빙 자료','',box(['구분','내용','열기','접수일시'], [(a,t,"<span class='btn sm'>열기</span>" if o else '',w) for a,t,o,w in ev]),m.get('ev')) + sec('심사결과','',kv(*zip(('결과','사유','처리자','처리일시'), res)), m.get('res'))
 SR = [('홈페이지','https://sample-shop.example','2026-12-27 14:08'),('인스타그램','최근 게시물 2026-12-24','2026-12-27 14:09')]
 AF = ('온라인 콘텐츠','무형 상품, 정기결제','홈페이지, 인스타그램','약 1년 6개월',c(RV,'o'),'2026-12-27 14:10','강의 콘텐츠를 월 정기결제로 판매합니다. 환불 기준이 홈페이지에 없어 확인이 필요합니다.')
 AC = ('의류','실물 상품','홈페이지, 인스타그램','약 2년',c(AP,'k'),'2026-12-27 14:10','여성 의류를 판매하는 쇼핑몰입니다. 사업자 정보가 가입 정보와 같고 위험 요소를 찾지 못했습니다.')
@@ -326,10 +325,10 @@ d_biz = sheet('sd-biz','업종심사','업종심사','판매자통합관리 > �
  SCR('biz-before','업종심사 이전', biz('A',(),NB,[],m={'join':1,'ai':2,'act':3}),A(1,'가입 정보','판매자가 가입할 때 입력한 값입니다. AI 업종조사에 사용합니다.'),A(2,'AI 업종조사','서명대기, 서류확인 판매자는 하이픈(-)으로 표시합니다.'),A(3,'처리 버튼','모두 비활성됩니다.')),
  SCR('biz-auto','업종심사·자동처리중', biz('L',(),NB,[],m={'ai':1,'act':2}),
   A(1,'AI 업종조사','서류확인이 끝나면 자동으로 시작합니다. 조사 중에는 하이픈(-)으로 표시하고, 끝나면 검토필요 또는 승인대기로 바뀝니다.'),A(2,'처리 버튼','조사가 끝날 때까지 비활성됩니다.')),
- SCR('d-biz','업종심사·검토필요', biz('F',BA[1:],AF,SR,m={'ai':1,'ev':2,'src':3,'act':4}),
-  A(1,'AI 업종조사','AI가 문제가 있을 수 있다고 본 판매자입니다. 담당자가 조사 의견을 보고 판매자와 통화해 결정합니다.'),CS(2,'업종증빙 자료',[('제출 전',None),('제출 후','biz-evd')],'판매자가 낸 자료를 표시합니다. 열기를 누르면 사진은 원본을, 주소는 해당 페이지를 새 창으로 엽니다.','여러 번 요청하면 최신순으로 추가합니다.'),A(3,'참고 링크','AI가 판단에 사용한 링크 중 최대 5건만 표시합니다. 열기를 누르면 새 창으로 엽니다.'),
+ SCR('d-biz','업종심사·검토필요', biz('F',BA[1:],AF,SR,m={'ai':1,'src':2,'ev':3,'act':4}),
+  A(1,'AI 업종조사','AI가 문제가 있을 수 있다고 본 판매자입니다. 담당자가 조사 의견을 보고 판매자와 통화해 결정합니다.'),A(2,'AI 참고링크','AI가 판단에 사용한 링크 중 최대 5건만 표시합니다. 열기를 누르면 새 창으로 엽니다.'),CS(3,'업종증빙 자료',[('제출 전',None),('제출 후','biz-evd')],'판매자가 낸 자료를 표시합니다. 열기를 누르면 사진은 원본을, 주소는 해당 페이지를 새 창으로 엽니다.','여러 번 요청하면 최신순으로 추가합니다.'),
   A(4,'처리 버튼','버튼 - 승인: 심사완료, 정산가능으로 바뀝니다.',go('버튼 - 업종증빙 요청: 업종을 확인할 자료를 요청합니다.','sd-biz','biz-ev'),go('버튼 - 보증보험 신청: 보증보험이 필요한지 담당자가 결정합니다.','sd-biz','biz-ins'),go('버튼 - 거절: 심사완료, 정산불가로 바뀝니다.','sd-biz','reject'))),
- SCR('biz-evd','제출 후', biz('F',BA[1:],AF,SR,m={'ai':1,'ev':2,'src':3,'act':4},ev=[('판매 페이지 주소','https://sample-shop.example/store',1,'2026-12-28 11:20'),('매장 사진','매장사진_1.jpg',1,'2026-12-28 11:20')]), of='d-biz'),
+ SCR('biz-evd','제출 후', biz('F',BA[1:],AF,SR,m={'ai':1,'src':2,'ev':3,'act':4},ev=[('판매 페이지 주소','https://sample-shop.example/store',1,'2026-12-28 11:20'),('매장 사진','매장사진_1.jpg',1,'2026-12-28 11:20')]), of='d-biz'),
  SCR('biz-wait','업종심사·회신대기', biz('I',BA[1:],AF[:4]+(c(RV,'o'),'2026-12-27 14:10','홈페이지에 등록된 상품이 없어 판매 업종을 확인하지 못했습니다.'),SR[1:],m={'ev':1,'act':2},ev=[('매장 사진','요청함',0,''),('판매 페이지 주소','요청함',0,'')]),
   A(1,'업종증빙 자료',go('요청한 자료를 표시합니다. 판매자가 내면 파일과 주소로 바뀌고 처리상태는 검토필요(업종확인)로 바뀝니다.','sf-submit')),
   A(2,'처리 버튼','자료가 오기 전에도 승인, 보증보험 신청, 거절을 할 수 있습니다.')),
