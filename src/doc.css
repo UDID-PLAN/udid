@@ -424,6 +424,9 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
 /* 화면 영역의 HTML 상태(state.html): 내용은 shadow DOM 안에 격리되어 이 문서의 스타일과 섞이지 않는다. 여기서는 영역(틀)만 정한다 */
 .canvas.is-html { width: 100%; }
 .page-html { display: block; aspect-ratio: 16 / 9; zoom: var(--zoom, 1); background: var(--surface); }
+/* 화면 시안(state.fit): 정해진 폭으로 그린 HTML을 화면 영역 폭에 맞춰 축소한다. 배율을 올리면 영역이 넓어진다 */
+.page-html[data-fit] { aspect-ratio: auto; zoom: 1; width: calc(100% * var(--zoom, 1)); }
+.spec-view[data-dev="mobile"] .page-html[data-fit] { width: 100%; }
 .canvas .ovl { position: absolute; inset: 0; background: var(--scrim); cursor: pointer; }
 .canvas .ovl[hidden] { display: none; }
 .canvas .ovl img { position: absolute; height: auto; }

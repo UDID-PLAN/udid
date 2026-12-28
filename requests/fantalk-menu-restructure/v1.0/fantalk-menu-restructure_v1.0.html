@@ -123,6 +123,8 @@ var $=function(s,r){return Array.prototype.slice.call((r||document).querySelecto
 var GO={},PANEL=null;
 function pick(btns,on){btns.forEach(function(b){b.classList.toggle('active',b===on);});}
 $('[data-chapter-btn]').forEach(function(b){b.addEventListener('click',function(){pick($('[data-chapter-btn]'),b);$('.spec-chapter').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-chapter')===b.getAttribute('data-chapter-btn'));});});});
+// 화면 시안(data-fit): 영역 폭이 바뀔 때마다 축소 비율을 다시 계산한다
+var FO=new ResizeObserver(function(es){es.forEach(function(e){var h=e.target,w=h.clientWidth;if(w)h.style.setProperty('--fit',w/ +h.getAttribute('data-fit'));});});$('.page-html[data-fit]').forEach(function(h){FO.observe(h);});
 // shadow DOM(선언형)을 지원하지 않는 브라우저용 폴백
 $('.page-html > template').forEach(function(t){var h=t.parentNode;if(!h.shadowRoot){var r=h.attachShadow({mode:'open'});r.appendChild(t.content.cloneNode(true));}});
 $('.spec-chapter').forEach(function(ch){

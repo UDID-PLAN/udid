@@ -80,6 +80,8 @@ export function renderSpec(spec, { dir, fail, warn }) {
   // 화면 HTML은 shadow DOM 안에 둔다: 이 문서(doc.css)의 스타일이 들어가지 않고, 안의 CSS도 밖으로 나가지 않는다.
   // 안에서는 doc.css의 마커 블록(@mark:begin ~ @mark:end)만 그대로 복사해 쓴다. 토큰(var(--…))은 shadow 경계를 넘어 상속된다.
   const MARK_CSS = (() => { try { const t = fs.readFileSync(new URL('../src/doc.css', import.meta.url), 'utf8'); const m = /\/\* @mark:begin[^]*?\*\/([^]*?)\/\* @mark:end \*\//.exec(t); return m ? m[1].trim() : ''; } catch { return ''; } })();
+  // state.fit(px): HTML을 이 폭으로 그린 뒤 화면 영역 폭에 맞춰 축소한다. 최상위 요소에 class="fit"을 준다. 번호 배지는 축소하지 않는다
+  const FIT_CSS = (w) => `.fit{width:${w}px;zoom:var(--fit,1)}.fit .mark .n{zoom:calc(1 / var(--fit,1))}\n`;
   const cssOf = (st, label) => [].concat(st.css || []).map((c) => { const f = path.resolve(dir, c); if (!fs.existsSync(f)) fail(`화면 CSS 파일이 없습니다: ${c} (${label})`); return fs.readFileSync(f, 'utf8').replace(/url\((['"]?)(?!data:|https?:|\/\/)([^)'"]+)\1\)/g, (m, q, rel) => `url("${imgData(rel, label)}")`); }).join('\n');
   // state.html: 화면 캡처 대신 실제 페이지의 HTML 구조를 그대로 재현해 넣는다(약관·방침처럼 글이 중심인 화면).
   // 마크는 HTML 안에 class="mark in" data-n="N" 요소와 <span class="n">N</span> 배지로 직접 적는다.
@@ -94,7 +96,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
 
   const ovlHtml = (st, sid, dev) => (st.overlays || []).map((o) => `<div class="ovl" data-ovl="${esc(o.id)}" hidden><img alt="${esc(o.label || o.id)}" style="left:${o.box.x}%;top:${o.box.y}%;width:${o.box.w}%" src="${imgData(o.image, `${sid} ${dev} ${o.id}`)}"><span class="ovl-close">닫기 ✕</span></div>`).join('');
   const view = (sid, dev, st, first) => {
-    if (st.html) return `<div class="spec-view${first ? ' on' : ''}" data-dev="${dev}" data-state="${esc(st.id)}"><div class="canvas is-html"><div class="page-html"><template shadowrootmode="open"><style>${MARK_CSS}\n${cssOf(st, `${sid} ${dev} ${st.id}`)}</style>${htmlOf(st, `${sid} ${dev} ${st.id}`)}</template></div>${ovlHtml(st, sid, dev)}</div></div>`;
+    if (st.html) return `<div class="spec-view${first ? ' on' : ''}" data-dev="${dev}" data-state="${esc(st.id)}"><div class="canvas is-html"><div class="page-html"${st.fit ? ` data-fit="${Number(st.fit)}"` : ''}><template shadowrootmode="open"><style>${MARK_CSS}\n${st.fit ? FIT_CSS(Number(st.fit)) : ''}${cssOf(st, `${sid} ${dev} ${st.id}`)}</style>${htmlOf(st, `${sid} ${dev} ${st.id}`)}</template></div>${ovlHtml(st, sid, dev)}</div></div>`;
     // 이미지 대체 텍스트: state.alt(없으면 상태 이름)
     const marks = (st.marks || []).map((m) => `<div class="mark${m.pin === 'right' ? ' pin-r' : ''}" data-n="${m.n}"${m.opens ? ` data-opens="${esc(m.opens)}"` : ''} style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%"><span class="n">${m.n}</span></div>`).join('');
     const ovls = ovlHtml(st, sid, dev);
@@ -228,6 +230,8 @@ var $=function(s,r){return Array.prototype.slice.call((r||document).querySelecto
 var GO={},PANEL=null;
 function pick(btns,on){btns.forEach(function(b){b.classList.toggle('active',b===on);});}
 $('[data-chapter-btn]').forEach(function(b){b.addEventListener('click',function(){pick($('[data-chapter-btn]'),b);$('.spec-chapter').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-chapter')===b.getAttribute('data-chapter-btn'));});});});
+// 화면 시안(data-fit): 영역 폭이 바뀔 때마다 축소 비율을 다시 계산한다
+var FO=new ResizeObserver(function(es){es.forEach(function(e){var h=e.target,w=h.clientWidth;if(w)h.style.setProperty('--fit',w/ +h.getAttribute('data-fit'));});});$('.page-html[data-fit]').forEach(function(h){FO.observe(h);});
 // shadow DOM(선언형)을 지원하지 않는 브라우저용 폴백
 $('.page-html > template').forEach(function(t){var h=t.parentNode;if(!h.shadowRoot){var r=h.attachShadow({mode:'open'});r.appendChild(t.content.cloneNode(true));}});
 $('.spec-chapter').forEach(function(ch){
