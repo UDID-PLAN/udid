@@ -52,11 +52,17 @@ def fill(keys, stage, st, why, ok=NO, okwhy=B4, ym='2026-12', n=14, **kw):
     return keys
 def cell(a, sub=''): return f'<span class="e">{a or "-"}</span>' + (f'<span class="sub">{sub}</span>' if sub else '')
 # 폭은 디자인시스템 표 토큰(xs 96 · sm 120 · md 160)만 쓰고 최근메모가 남는 폭을 채운다
-COLS = [('판매자','sm'),('사업자정보','md'),('연락처 / 주소','md'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('최근메모','')]
-# 업종심사 탭은 보증보험상태·30일 매출 자리에 AI 업종조사를 표시한다. AI 업종조사는 남는 폭을 채운다
-BCOLS = [x for x in COLS[:7]] + [('AI 업종조사',''),('최근메모','md')]
+COLS = [('판매자','sm'),('사업자정보','md'),('연락처 / 주소','md'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('AI 업종조사','lg'),('최근메모','')]
 MG = ('관리','md')
-AIS = {'K':('도자기 그릇 · 홈페이지','실물 상품을 파는 일반 상거래입니다.'), 'C':('여성 의류 · 블로그','실물 상품을 파는 일반 상거래입니다.'), 'F':('온라인 강의 · 홈페이지','월 정기결제로 판매하며 환불 기준 확인이 필요합니다.'), 'I':('인테리어 소품 · 인스타그램','판매 상품을 확인할 수 없습니다.')}
+G_ = '실물 상품을 파는 일반 상거래입니다.'
+AIS = {'K':('도자기 그릇 · 홈페이지',G_), 'C':('여성 의류 · 블로그',G_), 'F':('온라인 강의 · 홈페이지','월 정기결제로 판매하며 환불 기준 확인이 필요합니다.'), 'I':('인테리어 소품 · 인스타그램','판매 상품을 확인할 수 없습니다.'),
+ 'J':('회원권 · 홈페이지','6개월 이상 회원권을 선결제로 판매합니다.'), 'Y':('여행 상품 · 홈페이지','결제 후 이용까지 기간이 깁니다.'), 'Z':('온라인 강의 · 블로그','무형 상품을 정기결제로 판매합니다.'), 'R':('취급 제한 상품 · 블로그','취급이 제한된 상품을 판매합니다.')}
+AIG = ['생활용품','식품','의류','화장품','문구','반려동물 용품']
+def ais(k):
+    """서류확인을 마치고 AI 업종조사가 끝난 판매자만 값이 있다"""
+    r = D[k]
+    if r['stage'] in ('서명대기','서류확인') or r['why'] == 'AI업종조사': return None
+    n = int(r['no'][-2:]); return AIS.get(k) or (f'{AIG[n%6]} · {["홈페이지","블로그","인스타그램"][n%3]}', G_)
 # 목록에서 바로 처리할 수 있는 일. 원본이나 상세 내용을 봐야 하는 일은 넣지 않는다
 def manage(r):
     w = r['why']
@@ -68,8 +74,7 @@ def manage(r):
 # 컬럼 설정에서 추가할 수 있는 항목
 EX = [('구분','xs'),('이메일','md'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 계좌','lg')]
 def grid(keys, m=None, sel=None, allc=False):
-    bz = sel is not None
-    COL = ([(n, w or 'md') for n, w in COLS] + EX if allc else BCOLS if bz else COLS) + [MG]
+    COL = ([(n, w or 'md') for n, w in COLS] + EX if allc else COLS) + [MG]
     m = m or {}; h = (f'<table class="stk mg" style="width:{sum(dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else '<table class="mg">') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
     if sel is not None: h += '<th><span class="ck"></span></th>'
     h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}{" ↓" if n=="가입일" else ""}</th>' for n, _ in COL) + '</tr></thead><tbody>'
@@ -81,9 +86,8 @@ def grid(keys, m=None, sel=None, allc=False):
         h += td(k,'name',f'<span class="lk">{r["n"]}</span><span class="sub">{r["id"]}</span>') + td(k,'biz',cell(f'{r["n"]} 상호 · {r["rep"]}', r['no'])) + td(k,'tel',cell(r['tel'], r['addr'])) + td(k,'join',r['joined']) + td(k,'stage',r['stage'])
         h += td(k,'st',(c(r['st'], ST[r['st']]) if r['st'] else '-') + (f'<span class="sub">{r["why"]}</span>' if r['why'] else ''))
         h += td(k,'ok',c(r['ok'], 'k' if r['ok']==OK else 'x') + (f'<span class="sub" title="{r["okwhy"]}">{r["okwhy"]}</span>' if r['okwhy'] else ''))
-        if bz: h += td(k,'ai',cell(f'<span title="{AIS[k][1]}">{AIS[k][0]}</span>', AIS[k][1]) if k in AIS else '-')
-        else: h += td(k,'ins',(c(r['ins'], INS[r['ins']]) if r['ins'] else '-') + (f'<span class="sub">{" · ".join(x for x in (r["amt"], r["exp"]) if x)}</span>' if r['amt'] else ''))
-        h += ('' if bz else td(k,'sale',r['sale'] or '-','num')) + td(k,'memo',cell(r['memo'], r['by'].split(' · ')[-1])) + (''.join(f'<td>{x or "-"}</td>' for x in ('개인사업자', r['em'], '2026-12-28', '' if r['stage']=='서명대기' else r['joined']+' 14:20', f'샘플은행 123-****-{r["no"][-2:]}')) if allc else '') + td(k,'mg','<span class="mgb">' + ''.join(f'<span class="btn">{x}</span>' for x in manage(r)) + '</span>' if manage(r) else '-') + '</tr>'
+        h += td(k,'ins',(c(r['ins'], INS[r['ins']]) if r['ins'] else '-') + (f'<span class="sub">{" · ".join(x for x in (r["amt"], r["exp"]) if x)}</span>' if r['amt'] else ''))
+        h += td(k,'sale',r['sale'] or '-','num') + td(k,'ai',cell(f'<span title="{ais(k)[1]}">{ais(k)[0]}</span>', ais(k)[1]) if ais(k) else '-') + td(k,'memo',cell(r['memo'], r['by'].split(' · ')[-1])) + (''.join(f'<td>{x or "-"}</td>' for x in ('개인사업자', r['em'], '2026-12-28', '' if r['stage']=='서명대기' else r['joined']+' 14:20', f'샘플은행 123-****-{r["no"][-2:]}')) if allc else '') + td(k,'mg','<span class="mgb">' + ''.join(f'<span class="btn">{x}</span>' for x in manage(r)) + '</span>' if manage(r) else '-') + '</tr>'
     return h + '</tbody></table>'
 TABS = [('전체',''),('서명대기',14),('서류확인',9),('업종심사',14),('보증보험',12),('심사완료','')]
 TOT = {'전체':'1,288','서명대기':'31','서류확인':'26','업종심사':'20','보증보험':'27','심사완료':'1,204'}
@@ -97,16 +101,16 @@ def lst(tab, keys, m=None, sel=None, note=False, over='', pop='', allc=False):
     m = m or {}; q = lambda k, h, cls='', st='': M(m[k], h, 'div', cls, st) if k in m else f'<div class="{cls}" style="{st}">{h}</div>'
     tabs = ''.join(f'<span class="t{" on" if t==tab else ""}">{t}{f"<span class=cnt>{n}</span>" if n else ""}</span>' for t, n in TABS)
     f1 = q('date', '<span class="l">가입일</span><span class="inp ph" style="width:116px">시작일</span>~<span class="inp ph" style="width:116px">종료일</span>' + ''.join(f'<span class="btn">{x}</span>' for x in ['당일','3일','일주일','1개월','2개월','3개월','6개월']), 'g')
-    f0 = '<div class="r">' + q('stg', '<span class="l">진행단계</span>' + pills('전체', *[t for t, _ in TABS[1:]]), 'g') + '</div>' if tab == '전체' else ''
+    f0 = q('stg', '<span class="l">진행단계</span>' + pills('전체', *[t for t, _ in TABS[1:]]), 'g') if tab == '전체' else ''
     f2 = q('st', '<span class="l">처리상태</span>' + pills('전체', RV, AP, WT, AU, off=OFF[tab][0]), 'g')
-    f3 = q('ok', '<span class="l a">정산여부</span>' + pills('전체', OK, NO, off=OFF[tab][1]), 'g')
+    f3 = q('ok', '<span class="l">정산여부</span>' + pills('전체', OK, NO, off=OFF[tab][1]), 'g')
     f4 = q('ins', '<span class="l">보증보험상태</span>' + pills('전체', *INS, off=OFF[tab][2]), 'g')
     f5 = q('q', '<span class="l">검색어</span><span class="inp ph" style="width:360px">판매자명, 아이디, 전화번호, 등록번호</span><span class="btn p">검색</span><span class="btn">초기화</span>', 'g')
     n = q('note', '<b>판매자미확인 3건</b><span>어느 판매자의 서류인지 확인이 필요합니다.</span><span class="sp"></span><span class="btn">판매자 지정</span>', 'note') if note else ''
     if sel is None: left = f'<span>총 <b>{TOT[tab] if keys else 0}</b>명</span>'
     else: left = q('sel', f'<span>선택 <b style="color:var(--link-deep)">{len(sel)}</b> / 총 <b>{TOT[tab]}</b>명</span><span class="btn p">선택승인</span>', 'g')
     bar = f'<div class="bar">{left}<span class="sp"></span>{q("size", "50개 보기 ▾", "btn")}<div style="position:relative">{q("col", "컬럼 설정", "btn")}{pop}</div></div>'
-    return shell(f'<div class="tabs">{q("tabs", tabs, "g", "gap:32px")}<span class="sp"></span>{q("add", "서류 수동등록", "btn b")}</div><div class="find"><div class="r">{f1}</div>{f0}<div class="r">{f2}{f3}</div><div class="r">{f4}</div><div class="r">{f5}</div></div>{n}{bar}<div class="scr">{grid(keys, m, sel, allc) if keys else "<div class=none>" + M(m["none"], "데이터가 없습니다.", "span") + "</div>"}</div>{q("page", "<span>‹</span><span class=on>1</span>" + ("<span>2</span><span>3</span>" if keys else "") + "<span>›</span>", "pg")}', over)
+    return shell(f'<div class="tabs">{q("tabs", tabs, "g", "gap:32px")}<span class="sp"></span>{q("add", "서류 수동등록", "btn b")}</div><div class="find">{f1}{f5}{f2}{f3}{f4}{f0}</div>{n}{bar}<div class="scr">{grid(keys, m, sel, allc) if keys else "<div class=none>" + M(m["none"], "데이터가 없습니다.", "span") + "</div>"}</div>{q("page", "<span>‹</span><span class=on>1</span>" + ("<span>2</span><span>3</span>" if keys else "") + "<span>›</span>", "pg")}', over)
 BIG, SUB = 1200, 560  # 모달 폭은 두 가지만 쓴다 (알림 360은 .al)
 def pop(title, body, foot, w=SUB, cls=''): return f'<div class="dim"><div class="pop {cls}" style="width:{w}px"><div class="hd">{title}<span class="sp"></span><span class="cl">✕</span></div><div class="bd">{body}</div><div class="ft">{foot}</div></div></div>'
 def alert(t, n1=1, n2=2, btn='확인'): return f'<div class="dim"><div class="pop al">{M(n1, t, "div", "tx")}<div class="ft">{b("취소","w")}{b(btn,"p w",n2)}</div></div></div>'
@@ -166,16 +170,16 @@ def sheet(id, tab, title, path, icon, pc=None, mobile=None, **bl):
 # ═════════ 1. 판매자통합관리 > 목록
 CN = [x for x, _ in COLS]
 colpop = '<div class="cs"><div class="hh">컬럼 설정</div>' + M(2, ''.join(f'<div><span class="ck {"y" if t in CN else ""}">{"✓" if t in CN else ""}</span>{t}<span class="h">⠿</span></div>' for t in CN + [x for x, _ in EX] + ['관리']).replace('<span class="ck "></span>관리','<span class="ck y">✓</span>관리'), 'div', 'li') + M(3, '<span class="btn">기본값으로</span><span class="btn p">적용</span>', 'div', 'ff') + '</div>'
-LW = 1700  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
+LW = 1900  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
 sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','grid',[
- SCR('all','전체', lst('전체', list('UJAFHGBPDQ'), {'tabs':1,'date':2,'stg':3,'st':4,'ok':5,'ins':6,'q':7,'note':8,'size':9,'col':10,'name:A':11,'st:J':12,'ok:G':13,'ins:B':14,'memo:F':15,'mg:J':16,'add':17,'page':18}, note=True),
+ SCR('all','전체', lst('전체', list('UJAFHGBPDQ'), {'tabs':1,'date':2,'q':3,'st':4,'ok':5,'ins':6,'stg':7,'note':8,'size':9,'col':10,'name:A':11,'st:J':12,'ok:G':13,'ins:B':14,'ai:F':15,'memo:F':16,'mg:J':17,'add':18,'page':19}, note=True),
   A(1,'단계 탭','누르면 해당 단계의 판매자만 표시합니다. 선택한 검색 조건은 유지하고, 이동한 탭에서 쓰지 않는 조건만 전체로 되돌립니다.','숫자: 해당 탭에서 담당자가 처리할 건수(검토필요 + 승인대기)'),
   A(2,'가입일','시작일과 종료일을 선택하거나 기간 버튼을 누릅니다. 기간 버튼은 오늘을 종료일로 합니다.','기본값: 전체 기간'),
-  A(3,'진행단계','전체 / 서명대기 / 서류확인 / 업종심사 / 보증보험 / 심사완료','여러 개 선택할 수 있습니다. 전체 탭에만 표시합니다.'),
+  CS(3,'검색어',[('검색 결과',None),('데이터 없음','empty')],'판매자명, 아이디, 전화번호, 등록번호로 검색합니다.','초기화: 모든 검색 조건을 기본값으로 되돌립니다.'),
   A(4,'처리상태','전체 / 검토필요 / 승인대기 / 회신대기 / 자동처리중','여러 개 선택할 수 있습니다. 전체를 누르면 나머지 선택을 해제합니다.'),
   A(5,'정산여부','전체 / 정산가능 / 정산불가'),
   A(6,'보증보험상태','전체 / 가입필요 / 만료예정 / 기간만료 / 가입완료'),
-  CS(7,'검색어',[('검색 결과',None),('데이터 없음','empty')],'판매자명, 아이디, 전화번호, 등록번호로 검색합니다.','초기화: 모든 검색 조건을 기본값으로 되돌립니다.'),
+  A(7,'진행단계','전체 / 서명대기 / 서류확인 / 업종심사 / 보증보험 / 심사완료','여러 개 선택할 수 있습니다. 전체 탭에만 표시합니다.'),
   A(8,'판매자미확인','누구의 서류인지 자동으로 찾지 못한 건수입니다. 전체와 서류확인 탭에 표시하고 0건이면 숨깁니다.',go('버튼 - 판매자 지정:','sl-assign')),
   A(9,'목록 개수, 정렬','10 / 30 / 50 / 100개 보기. 기본값: 50개','정렬: 가입일 최신순. 가입일, 30일 매출 컬럼명을 누르면 바꿉니다.'),
   CS(10,'버튼 - 컬럼 설정',[('기본 컬럼',None),('전체 컬럼 적용','colall')],go('표시할 컬럼과 순서를 바꿉니다.','sl-list','col')),
@@ -183,10 +187,11 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
   A(12,'처리상태','아랫줄 사유는 시스템이 자동으로 표시합니다. 처리할 일이 없으면 하이픈(-)으로 표시합니다.'),
   A(13,'정산여부','정산불가는 아랫줄에 사유를 표시합니다. 심사가 끝나지 않으면 심사미완료입니다.'),
   A(14,'보증보험상태','아랫줄에 보증금액과 만료일을 표시합니다.','보증보험이 필요 없는 판매자는 하이픈(-)으로 표시합니다.'),
-  A(15,'최근메모',go('마지막 메모 1건과 작성일시를 표시합니다. 누르면 메모·이력을 엽니다.','sd-memo')),
-  A(16,'관리',go('상세를 열지 않고 목록에서 바로 처리합니다. 상세와 같은 모달이 목록 위에 열립니다.','sd-ins','agree-al'),'처리할 일이 없거나 원본을 확인해야 하면 하이픈(-)으로 표시합니다.'),
-  A(17,'버튼 - 서류 수동등록',go('자동으로 접수되지 않은 서류를 등록합니다.','sl-register')),
-  A(18,'페이지 이동','하단에 고정합니다. 목록은 컬럼명을 고정한 채 안에서 스크롤합니다.')),
+  A(15,'AI 업종조사',go('판매 상품과 판매 채널, 아랫줄에 조사 의견을 표시합니다. 누르면 업종심사를 엽니다.','sd-biz','d-biz'),'길면 말줄임하고 마우스를 올리면 전체를 표시합니다. 조사 전이거나 조사 중이면 하이픈(-)으로 표시합니다.'),
+  A(16,'최근메모',go('마지막 메모 1건과 작성일시를 표시합니다. 누르면 메모·이력을 엽니다.','sd-memo')),
+  A(17,'관리',go('상세를 열지 않고 목록에서 바로 처리합니다. 상세와 같은 모달이 목록 위에 열립니다.','sd-ins','agree-al'),'처리할 일이 없거나 원본을 확인해야 하면 하이픈(-)으로 표시합니다.'),
+  A(18,'버튼 - 서류 수동등록',go('자동으로 접수되지 않은 서류를 등록합니다.','sl-register')),
+  A(19,'페이지 이동','하단에 고정합니다. 목록은 컬럼명을 고정한 채 안에서 스크롤합니다.')),
  SCR('sign','서명대기', lst('서명대기', KEYS['서명대기'], {'st':4,'st:U':1,'st:V':2,'st:W':3,'mg:U':5}),
   A(1,'발송실패',go('계약서가 나가지 않은 판매자입니다. 이메일을 고쳐 다시 보냅니다.','sd-doc','resend')),
   A(2,'서명기간만료',go('유캔싸인 서명 유효기간이 끝난 판매자입니다. 유효기간을 연장해 다시 보냅니다.','sd-doc','resend')),
@@ -206,7 +211,7 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
   A(4,'AI업종조사','조사가 끝나면 승인대기 또는 검토필요로 바뀝니다.'),
   A(5,'업종증빙요청',go('업종을 확인할 자료를 판매자에게 요청한 상태입니다.','sd-biz','biz-wait')),
   A(6,'검색 조건','이 탭에서 쓰지 않는 조건은 비활성됩니다. 정산여부, 보증보험상태'),
-  A(7,'AI 업종조사',go('판매 상품과 판매 채널, 아랫줄에 조사 의견을 표시합니다. 누르면 업종심사를 엽니다.','sd-biz','d-biz'),'길면 말줄임하고 마우스를 올리면 전체를 표시합니다. 조사 중이면 하이픈(-)으로 표시합니다.'),
+  A(7,'AI 업종조사',go('목록에서 조사 의견을 보고 승인하거나 보증보험을 신청합니다.','sd-biz','d-biz')),
   A(8,'관리',go('버튼 - 승인: 확인창을 거쳐 1명을 승인합니다.','sl-list','bulk'),go('버튼 - 보증보험 신청: 보증금액과 보증기간을 입력합니다.','sd-biz','biz-ins'),'업종증빙 요청과 거절은 상세에서 처리합니다.')),
  SCR('ins','보증보험', lst('보증보험', KEYS['보증보험'], {'st':5,'ins:G':1,'st:J':2,'ins:B':3,'ins:P':4,'mg:J':6}),
   A(1,'가입필요','보증보험에 새로 가입하거나 증액해야 하는 판매자입니다.','처리상태의 기준초과: 보증보험 없이 결제 기준을 넘음 / 한도초과: 가입한 보증금액을 넘음'),
@@ -221,12 +226,12 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
   A(3,'기타 사유','직접 입력한 내용을 표시합니다. 길면 말줄임하고 마우스를 올리면 전체를 표시합니다.'),
   A(4,'검색 조건','이 탭에서 쓰지 않는 조건은 비활성됩니다. 승인대기'),
   A(5,'관리',go('버튼 - 정산 변경: 정산여부와 사유를 바꿉니다.','sd-pay','settle'))),
- SCR('empty','데이터 없음', lst('전체', [], {'none':7}), of='all'),
+ SCR('empty','데이터 없음', lst('전체', [], {'none':3}), of='all'),
  SCR('colall','전체 컬럼 적용', lst('전체', list('UJAFHGBPDQ'), {'col':10}, note=True, allc=True), of='all'),
  SCR('col','컬럼 설정', lst('전체', list('UJAFHGBPDQ'), {'col':1}, note=True, pop=colpop),
   A(1,'버튼 - 컬럼 설정','누르면 버튼 아래에 열립니다. 바깥을 누르면 저장하지 않고 닫습니다.'),
   A(2,'컬럼 목록','체크한 컬럼만 목록에 표시하고, 오른쪽 손잡이를 끌어 순서를 바꿉니다. 판매자와 관리는 해제할 수 없습니다.'),
-  A(3,'버튼 - 적용','모든 탭에 똑같이 적용합니다. 화면 폭을 넘으면 가로로 스크롤하고 판매자는 왼쪽, 관리는 오른쪽에 고정합니다.','업종심사 탭은 보증보험상태와 30일 매출 대신 AI 업종조사를 표시합니다.','기본값으로: 처음 구성으로 되돌립니다.'), modal=True),
+  A(3,'버튼 - 적용','모든 탭에 똑같이 적용합니다. 화면 폭을 넘으면 가로로 스크롤하고 판매자는 왼쪽, 관리는 오른쪽에 고정합니다.','기본값으로: 처음 구성으로 되돌립니다.'), modal=True),
  SCR('bulk','선택승인', lst('업종심사', KEYS['업종심사'], sel=['C','K'], over=alert('선택한 2명을 승인하시겠습니까?')),
   A(1,'문구',dict(t='안내 문구 ',copy='선택한 2명을 승인하시겠습니까?')),A(2,'버튼 - 확인','심사완료, 정산가능으로 바뀝니다. 실패한 판매자는 목록에 남기고 건수를 알립니다.'), alarm=True)],
  policyHtml='notes/policy-list.html', questions=[PQ('기준초과·한도초과: 결제 금액이 기준을 넘은 판매자를 페이앱에서 **자동으로 받을 수 있는지**','선택승인: 승인한 판매자의 정산여부를 페이앱에 **자동으로 반영할 수 있는지**')])

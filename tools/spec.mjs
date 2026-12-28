@@ -196,9 +196,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
     const panels = [['policy', '정책', policyBody, 'policy', count(policyBody, /class="plist-row"/g) || count(policyBody, /<li>/g), '개'], ['flow', '사용자 흐름', flowBody, 'flow', count(flowBody, /class="plist-row/g), '단계'], ['questions', '확인 필요', qBody, 'help', count(qBody, /class="plist-row"/g), '개']];
     const bar = `<div class="tabs bar">${panels.map(([k, l, body, ic, n, u]) => `<button type="button" class="tab" data-panel-btn="${k}" aria-expanded="false"${body ? '' : ' disabled'}>${icon(ic)}<span class="dock-label">${l}</span>${body ? `<span class="dock-count">${n}<span class="dock-unit">${u}</span></span>` : ''}</button>`).join('')}</div>`;
     const drawers = panels.filter(([, , body]) => body).map(([k, , body]) => `<div class="spec-drawer" data-panel="${k}">${body}</div>`).join('');
-    // 번호 마커 ON/OFF: 문서 전체에 함께 적용한다. OFF면 화면 위 번호를 숨기고, 설명을 가리키거나 선택한 번호만 표시한다
-    const marksBtn = allStates.some((x) => stMarks(x).length) ? '<button type="button" class="marks-btn" role="switch" aria-checked="true">번호 마커<span class="marks-sw" aria-hidden="true"></span><span class="marks-tx">ON</span></button>' : '';
-    const zoom = marksBtn + zoomTools(allStates.some((x) => !x.html));
+    const zoom = zoomTools(allStates.some((x) => !x.html));
     return `<section class="spec-sheet${first ? ' on' : ''}" data-sheet="${esc(sh.id)}">
 <div class="stage-row"><div class="stage-head"><div class="stage-caption"><h2>${esc(sh.title)}</h2>${kindTag}<span class="stage-info">${info}</span></div>${tools.replace(/<\/div>$/, `<div class="stage-zoom">${zoom}</div></div>`)}</div></div>
 <div class="spec-body"><div class="stage"><div class="viewport">${views}</div></div>
@@ -220,7 +218,9 @@ ${drawers}${bar}</section>`;
   };
 
   const chapters = spec.chapters || [];
-  const nav = chapters.map((c, i) => `<button type="button" class="tab${i === 0 ? ' active' : ''}" data-chapter-btn="${esc(c.id)}">${icon(c.icon)}<span class="tab-label">${esc(c.title)}</span>${c.badge ? badge(c.badge) : ''}</button>`).join('');
+  // 번호 마커 ON/OFF: 왼쪽 메뉴(LNB) 맨 아래. 문서 전체에 함께 적용하며, LNB가 상단 탭으로 바뀌는 폭에서는 숨기고 번호를 항상 표시한다
+  const marksBtn = '<button type="button" class="marks-btn" role="switch" aria-checked="true">번호 마커<span class="marks-sw" aria-hidden="true"></span></button>';
+  const nav = chapters.map((c, i) => `<button type="button" class="tab${i === 0 ? ' active' : ''}" data-chapter-btn="${esc(c.id)}">${icon(c.icon)}<span class="tab-label">${esc(c.title)}</span>${c.badge ? badge(c.badge) : ''}</button>`).join('') + marksBtn;
   const body = chapters.map((c, i) => {
     uniq(c.id);
     const sheets = c.sheets || [];
@@ -240,7 +240,7 @@ $('[data-chapter-btn]').forEach(function(b){b.addEventListener('click',function(
 var FO=new ResizeObserver(function(es){es.forEach(function(e){var h=e.target,w=h.clientWidth;if(w)h.style.setProperty('--fit',w/ +h.getAttribute('data-fit'));});});$('.page-html[data-fit]').forEach(function(h){FO.observe(h);});
 // shadow DOM(선언형)을 지원하지 않는 브라우저용 폴백
 $('.page-html > template').forEach(function(t){var h=t.parentNode;if(!h.shadowRoot){var r=h.attachShadow({mode:'open'});r.appendChild(t.content.cloneNode(true));}});
-var MARKS=true;$('.marks-btn').forEach(function(b){b.addEventListener('click',function(){MARKS=!MARKS;document.body.classList.toggle('marks-off',!MARKS);$('.page-html').forEach(function(h){h.toggleAttribute('data-marks-off',!MARKS);});$('.marks-btn').forEach(function(x){x.setAttribute('aria-checked',String(MARKS));$('.marks-tx',x)[0].textContent=MARKS?'ON':'OFF';});});});
+var MARKS=true,mOn=true,mq=matchMedia('(min-width: 1024px)');function setMarks(){MARKS=mOn||!mq.matches;document.body.classList.toggle('marks-off',!MARKS);$('.page-html').forEach(function(h){h.toggleAttribute('data-marks-off',!MARKS);});$('.marks-btn').forEach(function(x){x.setAttribute('aria-checked',String(mOn));});}$('.marks-btn').forEach(function(b){b.addEventListener('click',function(){mOn=!mOn;setMarks();});});mq.addEventListener('change',setMarks);
 $('.spec-chapter').forEach(function(ch){
   $('[data-sheet-btn]',ch).forEach(function(b){b.addEventListener('click',function(){pick($('[data-sheet-btn]',ch),b);$('.spec-sheet',ch).forEach(function(s){s.classList.toggle('on',s.getAttribute('data-sheet')===b.getAttribute('data-sheet-btn'));});});});
   $('.spec-sheet',ch).forEach(function(sh){
