@@ -47,7 +47,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
   // {t, go:{label?, sheet, state?, n?}}: 문구 뒤에 밑줄 링크. 누르면 해당 화면으로 이동 (다른 챕터 가능)
   const goText = (l) => {
     if (!(spec.chapters || []).some((c) => (c.sheets || []).some((y) => y.id === l.go.sheet))) fail(`이동 대상 시트가 없습니다: ${l.go.sheet}`);
-    return `${inline(l.t)}<a href="javascript:;" class="go-link" data-no-flow="1" data-go-sheet="${esc(l.go.sheet)}"${l.go.state ? ` data-go-state="${esc(l.go.state)}"` : ''}${l.go.n ? ` data-go-n="${l.go.n}"` : ''}>${esc(l.go.label || '링크')}</a>`;
+    return `${inline(l.t)}<a href="javascript:;" class="go-link" data-no-flow="1" data-go-sheet="${esc(l.go.sheet)}"${l.go.state ? ` data-go-state="${esc(l.go.state)}"` : ''}${l.go.n ? ` data-go-n="${l.go.n}"` : ''}${l.go.case ? ` data-go-case="${esc(l.go.case)}"` : ''}>${esc(l.go.label || '링크')}</a>`;
   };
   const line = (l) => (typeof l === 'string' ? inline(l) : l.copy ? copyBox(l) : l.go ? goText(l) : l.link ? linkBox(l) : l.ref ? `<span class="ref">${esc(l.t)}</span>` : inline(l.t));
   const li = (x) => `<li>${line(x)}${x && x.sub && x.sub.length ? `<ul>${x.sub.map(li).join('')}</ul>` : ''}</li>`;
@@ -165,13 +165,17 @@ export function renderSpec(spec, { dir, fail, warn }) {
     const policyFile = b.policyHtml ?? ch.policyHtml;
     const policyBody = policyFile ? (() => { const f = path.resolve(dir, policyFile); if (!fs.existsSync(f)) fail(`정책 본문 파일이 없습니다: ${policyFile}`); const h = fs.readFileSync(f, 'utf8'); if (/<table(?![^>]*class="[^"]*ptable)/.test(h)) fail(`${sh.id}: 정책 탭의 표는 .plist 또는 .ptable만 씁니다: ${policyFile}`); return h; })() : (b.policy && b.policy.length ? list(b.policy) : '');
     const rowsIn = b.flow ?? ch.flow ?? [];
-    const rows = rowsIn.length && !Array.isArray(rowsIn[0]) ? [rowsIn] : rowsIn;
-    const sheetIds = new Set((ch.sheets || []).map((x) => x.id));
+    // 흐름은 단계 배열 하나, 단계 배열의 배열, 또는 이름 있는 흐름 [{ name, steps }] 모두 가능
+    const flows = !rowsIn.length ? [] : (rowsIn[0] && rowsIn[0].steps ? rowsIn : (Array.isArray(rowsIn[0]) ? rowsIn : [rowsIn]).map((r) => ({ steps: r })));
+    const rows = flows.map((f) => f.steps);
+    // 이동 대상은 같은 챕터뿐 아니라 문서 안 어느 챕터의 시트든 가능(1차 탭·2차 탭·상태 칩을 넘나드는 전체 흐름)
+    const allSheets = (spec.chapters || []).flatMap((c) => c.sheets || []);
+    const sheetIds = new Set(allSheets.map((x) => x.id));
     // 사용자 흐름: 정책·확인 필요와 같은 2열 표(N단계 | 동작). 행을 누르면 해당 화면·상태·번호로 이동
-    const flowBody = rows.length ? `<div class="plist flow-list">${rows.map((r, gi) => r.map((x, xi) => {
+    const flowBody = rows.length ? `<div class="plist flow-list">${rows.map((r, gi) => { const inner = r.map((x, xi) => {
       if (x.sheet && !sheetIds.has(x.sheet)) fail(`사용자 흐름의 이동 대상 시트가 없습니다: ${x.sheet}`);
       if (x.sheet && sheetIds.has(x.sheet)) {
-        const tg = (ch.sheets || []).find((y) => y.id === x.sheet);
+        const tg = allSheets.find((y) => y.id === x.sheet);
         const sts = Object.values(tg.devices || {}).filter(Boolean).flatMap((v) => v.states || []);
         const ok = new Set(sts.flatMap((y) => [y.id, ...(y.overlays || []).map((o) => o.id)]));
         if (x.state && !ok.has(x.state)) fail(`사용자 흐름의 상태가 없습니다: ${x.sheet}/${x.state}`);
@@ -180,8 +184,8 @@ export function renderSpec(spec, { dir, fail, warn }) {
         if (x.n && st0 && !stMarks(st0).some((m) => m.n === x.n)) fail(`사용자 흐름의 번호 ${x.n}에 해당하는 마크가 없습니다: ${x.sheet}/${st0.id}`);
       }
       const go = x.sheet ? ` data-go-sheet="${esc(x.sheet)}"${x.state ? ` data-go-state="${esc(x.state)}"` : ''}${x.n ? ` data-go-n="${x.n}"` : ''}${x.open ? ` data-go-open="${esc(x.open)}"` : ''}` : ' disabled title="화면 시트 추가 예정"';
-      return `<button type="button" class="plist-row flow-row"${go} data-flow-key="${esc(x.label)}"><span class="plist-k">${rows.length > 1 ? `흐름 ${gi + 1} · ` : ''}${xi + 1}단계</span><span class="plist-v">${esc(x.label)}</span></button>`;
-    }).join('')).join('')}</div>` : '';
+      return `<button type="button" class="plist-row flow-row"${go} data-flow-key="${esc(x.label)}"><span class="plist-k">${xi + 1}단계</span><span class="plist-v">${esc(x.label)}</span></button>`;
+    }).join(''); return rows.length > 1 ? `<details class="flow-group"><summary class="flow-sum"><span class="plist-k">${esc(flows[gi].name || `흐름 ${gi + 1}`)}</span><span class="plist-v">${r.length}단계</span></summary>${inner}</details>` : inner; }).join('')}</div>` : '';
     // 확인 필요: 정책 탭과 같은 2열(항목 | 내용) 형식. 항목은 {k, v} 또는 문자열(항목명 없이 내용만)
     const qRow = (q, i) => (typeof q === 'string'
       ? `<div class="plist-row"><span class="plist-k">확인 ${i + 1}</span><div class="plist-v">${inline(q)}</div></div>`
@@ -278,7 +282,11 @@ function toast(m){TOAST.textContent=m;TOAST.hidden=false;clearTimeout(TT);TT=set
 $('[data-copy]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var t=b.getAttribute('data-copy');var done=function(){toast('복사되었습니다.');};
   var fb=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(x){}a.remove();done();};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fb);}else{fb();}});});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')$('.ovl').forEach(function(o){o.hidden=true;});});
-$('[data-go-sheet]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var id=b.getAttribute('data-go-sheet'),sh=$('.spec-sheet[data-sheet="'+id+'"]')[0];if(!sh)return;var ch=sh.closest('.spec-chapter'),cb=$('[data-chapter-btn="'+ch.getAttribute('data-chapter')+'"]')[0];if(cb)cb.click();var sb=$('[data-sheet-btn="'+id+'"]',ch)[0];if(sb)sb.click();if(GO[id])GO[id](b.getAttribute('data-go-state'),b.getAttribute('data-go-n'),b.getAttribute('data-go-open'),b.hasAttribute('data-no-flow'));$('[data-flow-key]').forEach(function(f){f.classList.toggle('here',f.getAttribute('data-flow-key')===b.getAttribute('data-flow-key'));});});});
+$('[data-go-sheet]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var id=b.getAttribute('data-go-sheet'),sh=$('.spec-sheet[data-sheet="'+id+'"]')[0];if(!sh)return;var ch=sh.closest('.spec-chapter'),cb=$('[data-chapter-btn="'+ch.getAttribute('data-chapter')+'"]')[0];if(cb)cb.click();var sb=$('[data-sheet-btn="'+id+'"]',ch)[0];if(sb)sb.click();if(GO[id])GO[id](b.getAttribute('data-go-state'),b.getAttribute('data-go-n'),b.getAttribute('data-go-open'),b.hasAttribute('data-no-flow'));var gc=b.getAttribute('data-go-case');if(gc){var gp=gc.split(':'),gb=$('.cases [data-case-n="'+gp[0]+'"]',sh)[+gp[1]];if(gb)gb.click();}$('[data-flow-key]').forEach(function(f){f.classList.toggle('here',f.getAttribute('data-flow-key')===b.getAttribute('data-flow-key'));});showHere();});});
+// 흐름 행을 눌러 화면이 바뀌면 선택한 단계의 묶음을 펼치고, 서랍 스크롤을 그 행이 보이는 위치로 옮긴다.
+function oneOpen(g){$('.flow-group',g.parentNode).forEach(function(o){if(o!==g)o.open=false;});}
+$('.flow-group').forEach(function(g){g.addEventListener('toggle',function(){if(g.open)oneOpen(g);});});
+function showHere(){$('.flow-row.here').forEach(function(r){var g=r.closest('details');if(g){g.open=true;oneOpen(g);}});var go=function(){var d=$('.spec-chapter.on .spec-sheet.on .spec-drawer.on[data-panel="flow"]')[0],h=d&&$('.flow-row.here',d)[0];if(!h)return;var dr=d.getBoundingClientRect(),hr=h.getBoundingClientRect();d.scrollTop+=hr.top-dr.top-(d.clientHeight-hr.height)/2;};go();requestAnimationFrame(go);}
 $('[data-state-btn],[data-sheet-btn],[data-chapter-btn]').forEach(function(b){b.addEventListener('click',function(){$('[data-flow-key].here').forEach(function(f){f.classList.remove('here');});});});
 // 하단 탭(정책·사용자 흐름·확인 필요)은 사용자가 직접 닫기 전까지 1차·2차 탭을 옮겨도 같은 탭을 펼친 상태로 유지한다.
 function syncPanel(){$('.spec-chapter.on .spec-sheet.on').forEach(function(sh){$('[data-panel-btn]',sh).forEach(function(x){x.classList.remove('active');x.setAttribute('aria-expanded','false');});$('.spec-drawer',sh).forEach(function(d){d.classList.remove('on');});if(!PANEL)return;var b=$('[data-panel-btn="'+PANEL+'"]',sh)[0];if(b&&!b.disabled){b.classList.add('active');b.setAttribute('aria-expanded','true');$('.spec-drawer[data-panel="'+PANEL+'"]',sh).forEach(function(d){d.classList.add('on');});}});}

@@ -504,6 +504,14 @@ a.link-btn { text-decoration: none; color: inherit; }
 .flow-row.here .plist-k { box-shadow: inset var(--bw-accent) 0 var(--link); color: var(--link-deep); }
 .flow-row[disabled] { color: var(--faint); cursor: not-allowed; }
 .flow-row:focus-visible { outline: var(--bw-focus) solid var(--link); outline-offset: calc(var(--bw-focus) * -1); }
+.flow-sum { display: grid; grid-template-columns: var(--col-lg) minmax(0, 1fr); align-items: stretch; border-bottom: var(--bw) solid var(--hairline); background: var(--surface); color: var(--ink); font-size: var(--fs-sm); line-height: var(--lh-sm); cursor: pointer; list-style: none; }
+.flow-sum::-webkit-details-marker { display: none; }
+.flow-sum:hover .plist-v { background: var(--link-tint); color: var(--link-deep); }
+.flow-sum .plist-k::before { content: "▸"; margin-right: var(--sp-2); color: var(--link); }
+.flow-group[open] > .flow-sum .plist-k::before { content: "▾"; }
+.flow-sum .plist-v::after { content: "펼치기"; float: right; color: var(--link); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.flow-group[open] > .flow-sum .plist-v::after { content: "접기"; }
+.flow-group[open] > .flow-sum .plist-k, .flow-group[open] > .flow-sum .plist-v { background: var(--link-tint); color: var(--link-deep); }
 .menu { position: relative; display: inline-flex; }
 .menu-list { position: absolute; top: 100%; right: 0; z-index: 6; display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-1); padding: var(--sp-1); border: var(--bw) solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); }
 .menu-list[hidden] { display: none; }

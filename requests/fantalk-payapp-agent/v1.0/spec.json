@@ -587,39 +587,220 @@
      },
      "blocks": {
       "policyHtml": "notes/policy-list.html",
+      "questions": [
+       {
+        "k": "페이앱 개발 확인",
+        "v": [
+         "팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목입니다.",
+         "기준초과·한도초과: 결제 금액이 기준을 넘은 판매자를 페이앱에서 **자동으로 받을 수 있는지**",
+         "선택승인: 승인한 판매자의 정산여부를 페이앱에 **자동으로 반영할 수 있는지**"
+        ]
+       }
+      ],
       "flow": [
-       [
-        {
-         "label": "서명대기: 계약서 발송 후 서명과 서류를 받음",
-         "sheet": "sl-list",
-         "state": "sign",
-         "n": 3
-        },
-        {
-         "label": "서류확인: AI가 판단하지 못한 서류 확인",
-         "sheet": "sl-list",
-         "state": "doc",
-         "n": 2
-        },
-        {
-         "label": "업종심사: 승인대기 선택승인",
-         "sheet": "sl-list",
-         "state": "biz",
-         "n": 1
-        },
-        {
-         "label": "보증보험: 필요한 판매자만 진행",
-         "sheet": "sl-list",
-         "state": "ins",
-         "n": 1
-        },
-        {
-         "label": "심사완료: 정산가능 또는 정산불가",
-         "sheet": "sl-list",
-         "state": "done",
-         "n": 1
-        }
-       ]
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
       ]
      }
     },
@@ -687,6 +868,211 @@
        {
         "k": "파일 제한",
         "v": "파일당 최대 용량과 개수를 개발 확인 후 정해야 합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -799,13 +1185,6 @@
            "lines": [
             "선택한 서류의 정보와 원본을 확인합니다."
            ]
-          },
-          {
-           "n": 3,
-           "title": "버튼 - 미확인으로 되돌리기",
-           "lines": [
-            "반려한 서류만 활성됩니다. 누르면 미확인으로 옮겨 다시 지정할 수 있습니다."
-           ]
           }
          ]
         },
@@ -835,7 +1214,7 @@
            "n": 3,
            "title": "버튼 - 반려",
            "lines": [
-            "미확인에서 빼고 처리완료로 옮깁니다. 원본, 사유, 처리자, 처리일시를 남깁니다."
+            "미확인에서 빼고 처리완료로 옮깁니다. 원본, 사유, 처리자, 처리일시를 남기며 되돌릴 수 없습니다."
            ]
           }
          ]
@@ -853,6 +1232,211 @@
        {
         "k": "반려 사유 목록",
         "v": "선택 항목은 **예시**입니다. 운영팀과 정해야 합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -934,7 +1518,212 @@
       }
      },
      "blocks": {
-      "policyHtml": "notes/policy-detail.html"
+      "policyHtml": "notes/policy-detail.html",
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
+      ]
      }
     },
     {
@@ -957,8 +1746,7 @@
            "n": 1,
            "title": "계약서 발송이력",
            "lines": [
-            "판매자가 서명하고 서류를 내면 결과가 서명완료로 바뀌고 서류확인으로 이동합니다.",
-            "서명 유효기간 만료 전 알림은 유캔싸인 설정으로 보냅니다."
+            "판매자가 서명하고 서류를 내면 결과가 서명완료로 바뀌고 서류확인으로 이동합니다."
            ]
           },
           {
@@ -1195,7 +1983,7 @@
            "n": 2,
            "title": "서명 유효기간",
            "lines": [
-            "기본값: 14일. 이미 만료된 계약서도 선택한 기간만큼 연장해 다시 보냅니다."
+            "기본값: 14일. 서명기간만료는 새 계약서를 만들지 않고, 선택한 기간만큼 연장해 다시 보냅니다."
            ]
           },
           {
@@ -1257,38 +2045,226 @@
      },
      "blocks": {
       "policyHtml": "notes/policy-doc.html",
-      "flow": [
-       [
-        {
-         "label": "서류별 원본과 대조 결과 확인",
-         "sheet": "sd-doc",
-         "state": "d-doc",
-         "n": 4
-        },
-        {
-         "label": "문제가 없으면 직접확인 후 검토완료",
-         "sheet": "sd-doc",
-         "state": "d-doc",
-         "n": 4
-        },
-        {
-         "label": "파일이 잘못됐으면 서류 재요청",
-         "sheet": "sd-doc",
-         "state": "request",
-         "n": 3
-        },
-        {
-         "label": "판매자가 다시 제출한 파일 확인",
-         "sheet": "sd-doc",
-         "state": "d-doc",
-         "n": 3
-        }
-       ]
-      ],
       "questions": [
        {
-        "k": "유캔싸인 만료 알림",
-        "v": "서명 유효기간은 **14일**이 기본값입니다. 만료 **며칠 전에 알림**을 보낼지 정해야 합니다."
+        "k": "페이앱 개발 확인",
+        "v": [
+         "팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목입니다.",
+         "이메일 수정: 계약서 재발송에서 고친 이메일을 페이앱 판매자 정보에도 **반영할 수 있는지**"
+        ]
+       },
+       {
+        "k": "만료된 계약서 연장",
+        "v": "이미 만료된 계약서도 유캔싸인 API로 **기간을 연장할 수 있는지** 개발 확인이 필요합니다."
+       },
+       {
+        "k": "서명 재촉",
+        "v": "재촉 주기와 횟수는 설정 화면을 기획할 때 정합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -1536,7 +2512,8 @@
            "n": 2,
            "title": "버튼 - 재심사",
            "lines": [
-            "거절한 판매자만 활성됩니다. 누르면 업종심사로 돌아가고 AI 업종조사를 다시 실행합니다. 이전 결과는 자동이력에 남습니다."
+            "거절한 판매자만 활성됩니다. 누르면 업종심사의 검토필요(업종확인)로 돌아갑니다.",
+            "AI 업종조사는 다시 하지 않고 이전 조사 내용을 표시합니다. 이전 심사결과는 자동이력에 남습니다."
            ]
           }
          ]
@@ -1651,41 +2628,14 @@
      },
      "blocks": {
       "policyHtml": "notes/policy-biz.html",
-      "flow": [
-       [
-        {
-         "label": "AI 업종조사 자동 실행",
-         "sheet": "sd-biz",
-         "state": "biz-auto",
-         "n": 1
-        },
-        {
-         "label": "검토필요: 담당자가 판매자와 통화해 확인",
-         "sheet": "sd-biz",
-         "state": "d-biz",
-         "n": 1
-        },
-        {
-         "label": "자료가 더 필요하면 업종증빙 요청",
-         "sheet": "sd-biz",
-         "state": "biz-ev",
-         "n": 3
-        },
-        {
-         "label": "승인대기: 담당자가 승인",
-         "sheet": "sd-biz",
-         "state": "biz-ok",
-         "n": 2
-        },
-        {
-         "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
-         "sheet": "sd-biz",
-         "state": "biz-ins",
-         "n": 3
-        }
-       ]
-      ],
       "questions": [
+       {
+        "k": "페이앱 개발 확인",
+        "v": [
+         "팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목입니다.",
+         "승인·거절: 정산여부를 페이앱에 **자동으로 반영할 수 있는지**"
+        ]
+       },
        {
         "k": "거절 사유 목록",
         "v": "선택 항목은 **예시**입니다. 운영팀과 정해야 합니다."
@@ -1693,6 +2643,211 @@
        {
         "k": "처리 권한",
         "v": "승인·거절·정산 변경을 **모든 담당자**에게 열지, 담당 업무별로 나눌지 정해야 합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -2024,55 +3179,27 @@
      },
      "blocks": {
       "policyHtml": "notes/policy-ins.html",
-      "flow": [
-       [
-        {
-         "label": "업종심사: 판매자와 통화해 보증금액과 기간을 정함",
-         "sheet": "sd-biz",
-         "state": "d-biz",
-         "n": 4
-        },
-        {
-         "label": "담당자가 보증보험 신청, 판매자에게 동의 안내 자동 발송",
-         "sheet": "sd-biz",
-         "state": "biz-ins",
-         "n": 3
-        },
-        {
-         "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
-         "sheet": "sd-ins",
-         "state": "d-ins",
-         "n": 2
-        },
-        {
-         "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
-         "sheet": "sd-ins",
-         "state": "ins-sgi",
-         "n": 1
-        },
-        {
-         "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
-         "sheet": "sd-ins",
-         "state": "ins-on",
-         "n": 1
-        }
-       ],
-       [
-        {
-         "label": "이용 중 기준초과·만료예정·기간만료: 담당자가 확인",
-         "sheet": "sd-ins",
-         "state": "ins-need",
-         "n": 3
-        },
-        {
-         "label": "보증보험이 필요하면 신청하고 동의 안내부터 같은 순서로 진행",
-         "sheet": "sd-ins",
-         "state": "insreq",
-         "n": 3
-        }
-       ]
-      ],
       "questions": [
+       {
+        "k": "페이앱 개발 확인",
+        "v": [
+         "팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목입니다.",
+         "가입 확인: SGI 가입이 확인되면 페이앱에도 증권 등록과 정산가능을 **자동으로 반영할 수 있는지**",
+         "기준초과·한도초과: 결제 금액이 기준을 넘은 판매자를 페이앱에서 **자동으로 받을 수 있는지**"
+        ]
+       },
+       {
+        "k": "SGI 신청서 발송",
+        "v": "동의완료가 접수되면 **자동으로 발송**하는 기준입니다. 팬톡 개발안은 담당자가 확인한 뒤 보내므로 자동 발송으로 맞출 수 있는지 확인이 필요합니다."
+       },
+       {
+        "k": "기준초과 시 정산",
+        "v": "기준초과·한도초과 판매자를 **자동으로 정산불가로 바꿀지** 정해야 합니다. 현재는 담당자가 정산 변경에서 처리합니다."
+       },
+       {
+        "k": "만료예정 기준",
+        "v": "현재 **3개월 전**입니다. 팬톡 개발안은 1개월 전으로 바꿀 예정이라 기준을 맞춰야 합니다."
+       },
        {
         "k": "법인 동의",
         "v": "**법인 판매자도 SGI 개인정보 동의가 필요한지** 보증보험 담당자에게 확인해야 합니다."
@@ -2080,6 +3207,211 @@
        {
         "k": "사업자번호 없는 개인",
         "v": "SGI에 보낼 **첨부 서류**를 보증보험 담당자에게 확인해야 합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -2178,7 +3510,7 @@
            "n": 4,
            "title": "버튼 - 저장",
            "lines": [
-            "바로 적용하고 변경이력에 남깁니다."
+            "페이앱에 반영하고 변경이력에 남깁니다."
            ]
           }
          ]
@@ -2190,20 +3522,224 @@
       "policyHtml": "notes/policy-pay.html",
       "questions": [
        {
-        "k": "매출 데이터",
-        "v": "30일 매출과 건당 최대 결제를 페이앱에서 **어떤 기준으로, 얼마나 자주** 받을 수 있는지 개발 확인이 필요합니다."
+        "k": "페이앱 개발 확인",
+        "v": [
+         "팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목입니다.",
+         "정산 변경: 운영센터에서 바꾼 정산여부를 페이앱에 **자동으로 반영할 수 있는지**"
+        ]
        },
        {
         "k": "수수료 데이터",
-        "v": "결제수단별 사용여부·수수료·RISK·정산일은 페이앱 통합어드민에 있는 값입니다. 운영센터로 **받을 수 있는지** 개발 확인이 필요하며, 받을 수 없으면 이 영역을 제외합니다."
-       },
-       {
-        "k": "정산 변경 반영",
-        "v": "운영센터에서 바꾼 정산여부를 페이앱에 **자동으로 반영**하려면 페이앱 연동이 필요합니다. 연동 전 처리 방법을 정해야 합니다."
+        "v": "결제수단별 사용여부·수수료·RISK·정산일은 페이앱 통합어드민의 값입니다. 운영센터로 **받는 방법**을 페이앱 개발에 확인해야 합니다."
        },
        {
         "k": "정산불가 사유 목록",
         "v": "선택 항목은 **예시**입니다. 운영팀과 정해야 합니다."
+       }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
        }
       ]
      }
@@ -2251,7 +3787,213 @@
        ]
       }
      },
-     "blocks": {}
+     "blocks": {
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -2370,7 +4112,213 @@
        ]
       }
      },
-     "blocks": {}
+     "blocks": {
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "sf-submit",
@@ -2497,6 +4445,211 @@
         "k": "본인 확인",
         "v": "링크만으로 제출하게 할지, 전화번호 뒷자리 등 **간단한 확인**을 추가할지 정해야 합니다."
        }
+      ],
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
       ]
      }
     },
@@ -2574,7 +4727,212 @@
       }
      },
      "blocks": {
-      "policyHtml": "notes/policy-agree.html"
+      "policyHtml": "notes/policy-agree.html",
+      "flow": [
+       {
+        "name": "서명·서류확인",
+        "steps": [
+         {
+          "label": "계약서를 자동 발송하고 판매자 서명을 기다림",
+          "sheet": "sl-list",
+          "state": "sign",
+          "n": 3
+         },
+         {
+          "label": "서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동",
+          "sheet": "sd-doc",
+          "state": "doc-auto",
+          "n": 1
+         },
+         {
+          "label": "AI가 판단하지 못한 서류는 담당자가 원본과 비교",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 4
+         },
+         {
+          "label": "문제가 없으면 직접확인 후 검토완료",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "서류 재요청",
+        "steps": [
+         {
+          "label": "다시 받을 서류와 사유를 선택해 요청",
+          "sheet": "sd-doc",
+          "state": "request",
+          "n": 3
+         },
+         {
+          "label": "판매자가 알림톡·이메일로 안내를 받음",
+          "sheet": "sf-send",
+          "state": "talk",
+          "n": 2
+         },
+         {
+          "label": "판매자가 서류를 다시 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 2
+         },
+         {
+          "label": "AI가 다시 검사하고 담당자가 새 파일 확인",
+          "sheet": "sd-doc",
+          "state": "d-doc",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "메일·우편 서류 접수",
+        "steps": [
+         {
+          "label": "메일로 온 서류는 판매자를 자동으로 찾아 지정",
+          "sheet": "sl-list",
+          "state": "doc",
+          "n": 1
+         },
+         {
+          "label": "찾지 못한 서류는 담당자가 판매자 지정",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 4
+         },
+         {
+          "label": "지정한 서류를 저장하면 AI 서류 검사 시작",
+          "sheet": "sl-assign",
+          "state": "assign",
+          "n": 6
+         },
+         {
+          "label": "우편 서류는 담당자가 스캔해 등록",
+          "sheet": "sl-register",
+          "state": "reg",
+          "n": 5
+         }
+        ]
+       },
+       {
+        "name": "업종심사",
+        "steps": [
+         {
+          "label": "AI가 업종을 자동으로 조사",
+          "sheet": "sd-biz",
+          "state": "biz-auto",
+          "n": 1
+         },
+         {
+          "label": "문제가 없는 판매자는 목록에서 선택승인",
+          "sheet": "sl-list",
+          "state": "biz",
+          "n": 1
+         },
+         {
+          "label": "확인이 필요한 판매자는 담당자가 통화",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 1
+         },
+         {
+          "label": "보증보험이 필요하면 금액과 기간을 정해 신청",
+          "sheet": "sd-biz",
+          "state": "biz-ins",
+          "n": 3
+         },
+         {
+          "label": "이용할 수 없는 업종이면 거절",
+          "sheet": "sd-biz",
+          "state": "reject",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "업종증빙 요청",
+        "steps": [
+         {
+          "label": "업종을 확인할 자료를 선택해 요청",
+          "sheet": "sd-biz",
+          "state": "biz-ev",
+          "n": 3
+         },
+         {
+          "label": "판매자가 사진이나 판매 페이지 주소를 제출",
+          "sheet": "sf-submit",
+          "state": "one",
+          "n": 1
+         },
+         {
+          "label": "제출한 자료를 확인하고 승인, 보증보험 신청, 거절 중 처리",
+          "sheet": "sd-biz",
+          "state": "d-biz",
+          "n": 3
+         }
+        ]
+       },
+       {
+        "name": "보증보험 가입",
+        "steps": [
+         {
+          "label": "신청하면 판매자에게 동의 안내를 자동 발송",
+          "sheet": "sd-ins",
+          "state": "d-ins",
+          "n": 2
+         },
+         {
+          "label": "판매자가 SGI에서 동의한 뒤 동의완료를 누름",
+          "sheet": "sf-agree",
+          "state": "agr",
+          "n": 3
+         },
+         {
+          "label": "시스템이 SGI에 신청서를 보내고 가입 여부 조회",
+          "sheet": "sd-ins",
+          "state": "ins-sgi",
+          "n": 1
+         },
+         {
+          "label": "가입이 확인되면 자동으로 심사완료, 정산가능",
+          "sheet": "sd-ins",
+          "state": "ins-on",
+          "n": 1
+         }
+        ]
+       },
+       {
+        "name": "이용 중 증액·갱신",
+        "steps": [
+         {
+          "label": "기준초과·만료예정·기간만료 판매자 확인",
+          "sheet": "sd-ins",
+          "state": "ins-need",
+          "n": 1
+         },
+         {
+          "label": "필요하면 다시 신청하고 동의 안내부터 진행",
+          "sheet": "sd-ins",
+          "state": "insreq",
+          "n": 3
+         },
+         {
+          "label": "갱신하지 않으면 미갱신 처리",
+          "sheet": "sd-ins",
+          "state": "norenew",
+          "n": 2
+         },
+         {
+          "label": "정산을 막아야 하면 정산 변경",
+          "sheet": "sd-pay",
+          "state": "settle",
+          "n": 4
+         }
+        ]
+       }
+      ]
      }
     }
    ]
