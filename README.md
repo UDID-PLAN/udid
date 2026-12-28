@@ -140,6 +140,7 @@ Vercel DESIGN.md의 색상 토큰만 사용하며, 규칙은 `src/doc.css` 상�
 - 아이콘(`icon`): 챕터·시트·상태에 이름으로 지정합니다. 사용 가능: `grid` `link` `bag` `book` `shield` `layout` `layout-split` `login` `user-plus` `doc-check` `modal` (전체 목록 `tools/icons.mjs`, 없는 이름이면 빌드 실패)
 - 문서 시트(개요 등): `sections[{ title, kind: revisions|html, htmlFile, open }]` — 개정이력은 `open:true`(펼침), 정책 아코디언은 `open:false`(접힘)
   - html 본문의 이미지는 버전 폴더 기준 상대경로(`<img src="screens/xxx.webp">`)로 적으면 빌드 시 내장됩니다.
+- 정책 탭에는 **그 탭에만 적용되는 판단 기준·규칙**만 씁니다. 화면을 보면 알 수 있는 것(표시 형식, 빈 값, 탭 이동 등)과 디스크립션에 쓴 동작은 쓰지 않습니다. 쓸 내용이 없으면 비워 둡니다. 개요에는 여러 화면에 걸친 기준만 표 1개로 둡니다.
 - 하단 서랍 정책(`policyHtml`)은 2열 `.plist`가 기본입니다. 비교할 값이 여러 개면 `.ptable`(제목행 + 회색 제목열, 제목열 폭 `--col-lg`)을 쓰고, 설명할 항목이 늘면 열을 추가합니다.
 - 화면 시트: `{ id, tab, icon?, title, menuPath, kind: new|extend, intro[], devices{ pc, mobile }.states[], annotations[], blocks{ policy[], policyHtml, flow, questions[] } }`
   - `intro` 항목은 문자열, `{ t, warn: true }`(노란 주의 배너) 또는 `{ t, tryHtml }` — `tryHtml`은 같은 버전 폴더의 예시 HTML을 내장해 "직접 입력해 보기" 링크로 새 탭에서 엽니다. (예: 추가 회원정보 입력)
