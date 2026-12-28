@@ -400,6 +400,12 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
 .magnify button { display: inline-grid; place-content: center; width: var(--w-pin); height: var(--w-pin); padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--body); cursor: pointer; }
 .magnify button:enabled:hover { background: var(--surface); color: var(--ink); }
 .magnify button:disabled { color: var(--faint); cursor: not-allowed; }
+.marks-btn { display: inline-flex; align-items: center; gap: var(--sp-2); height: var(--h-control); padding: 0 var(--sp-3); border: 0; border-radius: var(--radius-full); background: var(--hairline-soft); color: var(--body); font-family: inherit; font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: var(--fw-medium); white-space: nowrap; cursor: pointer; }
+.marks-btn:hover { color: var(--ink); }
+.marks-sw { display: inline-flex; width: calc(var(--sp-4) * 2); height: var(--sp-4); box-sizing: border-box; border: var(--bw-focus) solid var(--faint); border-radius: var(--radius-full); background: var(--faint); }
+.marks-sw::before { content: ""; width: calc(var(--sp-4) - var(--bw-focus) * 2); height: calc(var(--sp-4) - var(--bw-focus) * 2); border-radius: var(--radius-full); background: var(--surface); }
+.marks-btn[aria-checked="true"] .marks-sw { justify-content: flex-end; border-color: var(--link); background: var(--link); }
+.marks-tx { min-width: calc(var(--sp-3) * 2); text-align: left; }
 .zoom-picker select { appearance: none; height: var(--w-pin); padding: 0 var(--sp-2); border: var(--bw) solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-family: inherit; font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: var(--fw-bold); text-align: center; cursor: pointer; }
 
 /* 미리보기와 번호 핀 */
@@ -419,7 +425,10 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
 .mark.hot .n, .mark.sel .n { background: var(--link-deep); }
 .mark.in { position: relative; border: 0; outline: var(--bw) dashed var(--faint); outline-offset: var(--bw); }
 .mark.in.hot, .mark.in.sel { border: 0; outline: var(--bw-focus) solid var(--link); }
+:host([data-marks-off]) .mark:not(.hot):not(.sel) { outline-color: transparent; cursor: default; }
+:host([data-marks-off]) .mark:not(.hot):not(.sel) > .n { display: none; }
 /* @mark:end */
+.marks-off .canvas .mark:not(.hot):not(.sel) { visibility: hidden; }
 .canvas.case-on .mark:not(.cm) { display: none; }
 /* 화면 영역의 HTML 상태(state.html): 내용은 shadow DOM 안에 격리되어 이 문서의 스타일과 섞이지 않는다. 여기서는 영역(틀)만 정한다 */
 .canvas.is-html { width: 100%; }
