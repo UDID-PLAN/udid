@@ -74,7 +74,7 @@ def clst(tab, m=None, over='', rows=None, sel=None):
     f2 = q('q', f'<span class="l">검색어</span><span class="inp ph" style="width:360px">{ph}</span><span class="btn p">검색</span><span class="btn">초기화</span>', 'g')
     P1 = lambda k, l, o: q(k, f'<span class="l">{l}</span>' + pills('전체', *o), 'g')
     if tab == '초과환급': fs_ = f1 + f2 + P1('rf','환급상태',RT)
-    else: fs_ = f1 + f2 + P1('mt','매칭상태',MT) + P1('pt','처리상태',PT) + P1('ut','입금유형',UT) + P1('rf','환급상태',RT) + (q('due','<span class="l">입금기한</span><span class="ck"></span>기한 지난 건만 보기','g') if tab == '취소요청' else '')
+    else: fs_ = f1 + f2 + P1('mt','매칭상태',MT) + P1('pt','처리상태',PT) + P1('ut','입금유형',UT) + P1('rf','환급상태',RT) + (q('due','<span class="l">입금기한</span><span class="ck"></span>만료 건만 보기','g') if tab == '취소요청' else '')
     tot = dict(취소요청='1,707',입금내역='523',초과환급='5')[tab]
     left = q('sel', f'<span>선택 <b style="color:var(--link-deep)">{len(sel)}</b> / 총 <b>{tot}</b>건</span><span class="btn p">선택환급완료</span>', 'g') if sel is not None else f'<span>총 <b>{0 if rows==[] else tot}</b>건'+'</span>'
     bar = f'<div class="bar">{left}<span class="sp"></span><span class="btn">50개 보기 ▾</span>{q("xls","엑셀 다운로드","btn")}<span class="btn">컬럼 설정</span></div>'
@@ -88,7 +88,7 @@ TABA = A(1,'상단탭','취소요청: 결제 1건이 한 줄','입금내역: 입
 MGA = lambda n: A(n,'관리',go('버튼 - 매칭 처리: 매칭 전이거나 부족입금일 때 표시','cd-pay' if n==12 else 'cd-dep'),go('버튼 - 다시 처리: 취소실패일 때 표시. 결제취소 재요청','cd-pay','cp-retry'),'할 일 없으면 하이픈(-)')
 cq = sheet('cl-req','취소요청','취소요청 목록','결제취소관리 > 취소요청','doc-check',[
  SCR('creq','전체', clst('취소요청', {'tabs':1,'date':2,'mt':3,'pt':3,'ut':4,'rf':4,'due':5,'결제번호:100000002':6,'판매자정보:100000002':7,'입금기한:100000006':8,'입금자명:100000042':9,'차액:100000004':10,'매칭상태:100000004':11,'처리상태:100000004':11,'관리:100000004':12}),
-  TABA, A(2,'취소요청일','판매자가 페이앱에서 취소를 요청한 날짜 기준'), *ANF, A(5,'입금기한','체크 시 입금대기 중 입금기한이 지난 건만 표시. 기본값 해제'),
+  TABA, A(2,'취소요청일','판매자가 페이앱에서 취소를 요청한 날짜 기준'), *ANF, A(5,'입금기한','체크 시 입금기한이 만료된 입금대기 건만 표시. 기본값 해제'),
   A(6,'결제번호',go('클릭 시 결제정보 탭으로 상세 열림','cd-pay')),
   A(7,'판매자정보',go('결제번호에 연결된 판매자 아이디로 조회. 판매자명 클릭 시 판매자 상세 열림','sd-info')),
   A(8,'입금기한','페이앱에서 받은 값'),
