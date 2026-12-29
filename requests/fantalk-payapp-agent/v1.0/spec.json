@@ -57,7 +57,7 @@
          "label": "전체",
          "html": "pages/all.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -275,7 +275,7 @@
          "label": "서명대기",
          "html": "pages/sign.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -340,7 +340,7 @@
          "label": "서류확인",
          "html": "pages/doc.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -397,7 +397,7 @@
          "label": "업종심사",
          "html": "pages/biz.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -506,7 +506,7 @@
          "label": "보증보험",
          "html": "pages/ins.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -588,7 +588,7 @@
          "label": "심사완료",
          "html": "pages/done.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -640,7 +640,7 @@
          "caseOf": "all",
          "html": "pages/empty.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": []
         },
         {
@@ -649,7 +649,7 @@
          "caseOf": "all",
          "html": "pages/colall.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": []
         },
         {
@@ -658,7 +658,7 @@
          "icon": "modal",
          "html": "pages/col.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -690,7 +690,7 @@
          "group": "알림",
          "html": "pages/bulk.html",
          "css": "ui/pages.css",
-         "fit": 1812,
+         "fit": 1840,
          "annotations": [
           {
            "n": 1,
@@ -1603,6 +1603,7 @@
            "n": 2,
            "title": "사업자 정보",
            "lines": [
+            "사업자 유형: 개인 / 개인사업자 / 법인",
             "개인은 사업자등록번호를 하이픈(-)으로 표시합니다."
            ]
           },
@@ -1623,7 +1624,7 @@
            "n": 4,
            "title": "정산 정보",
            "lines": [
-            "정산 은행은 은행명과 계좌번호를 표시합니다. 정산은행 (USD)는 등록하지 않았으면 하이픈(-)으로 표시합니다."
+            "정산불가면 정산여부 옆에 사유를 표시합니다."
            ]
           },
           {
@@ -1647,12 +1648,6 @@
      },
      "blocks": {
       "policyHtml": "notes/policy-detail.html",
-      "questions": [
-       {
-        "k": "서비스 구분",
-        "v": "판매자 관리자에 있는 항목입니다. 어떤 값이 있는지 페이앱에 확인해야 합니다. 화면의 값은 예시입니다."
-       }
-      ],
       "flow": [
        {
         "name": "서명·서류확인",
@@ -3559,7 +3554,7 @@
            "n": 1,
            "title": "정산",
            "lines": [
-            "정산여부와 정산 은행을 표시합니다."
+            "정산불가면 정산여부 옆에 사유를 표시합니다. 정산가능이면 사유를 표시하지 않습니다."
            ]
           },
           {

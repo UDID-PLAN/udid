@@ -51,8 +51,8 @@ def fill(keys, stage, st, why, ok=NO, okwhy=B4, ym='2026-12', n=14, **kw):
         D[k] = S(k, i, SURN[i % len(SURN)] + '*' + SURN[(i*5) % len(SURN)], AD[i % 6], f'{ym}-{13-i%12:02d}', stage, st, why, ok, okwhy, **kw); keys.append(k)
     return keys
 def cell(a, sub=''): return f'<span class="e">{a or "-"}</span>' + (f'<span class="sub">{sub}</span>' if sub else '')
-# 폭은 디자인시스템 표 토큰(xs 96 · sm 120 · md 160)만 쓰고 최근메모가 남는 폭을 채운다
-COLS = [('판매자정보','md'),('사업자정보','lg'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('AI 업종조사','lg'),('최근메모','')]
+# 폭은 디자인시스템 표 토큰(xs 96 · sm 120 · md 160 · lg 192)만 쓰고 AI 업종조사가 남는 폭(최소 240)을 채운다
+COLS = [('판매자정보','md'),('사업자정보','lg'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('AI 업종조사',''),('최근메모','md')]
 MG = ('관리','md')
 G_ = '실물 상품을 파는 일반 상거래입니다.'
 AIS = {'K':('도자기 그릇 · 홈페이지',G_), 'C':('여성 의류 · 블로그',G_), 'F':('온라인 강의 · 홈페이지','월 정기결제로 판매하며 환불 기준 확인이 필요합니다.'), 'I':('인테리어 소품 · 인스타그램','판매 상품을 확인할 수 없습니다.'),
@@ -72,9 +72,9 @@ def manage(r):
     if w in ('SGI보완요청','기준초과','한도초과','갱신확인'): return ['보증보험 신청']
     return ['정산 변경'] if r['stage'] == '심사완료' else []
 # 컬럼 설정에서 추가할 수 있는 항목
-EX = [('구분','xs'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 은행','lg')]
+EX = [('사업자 유형','sm'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 은행','lg')]
 def grid(keys, m=None, sel=None, allc=False):
-    COL = ([(n, w or 'md') for n, w in COLS] + EX if allc else COLS) + [MG]
+    COL = ([(n, w or 'lg') for n, w in COLS] + EX if allc else COLS) + [MG]
     m = m or {}; h = (f'<table class="stk mg" style="width:{sum(dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else '<table class="mg">') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
     if sel is not None: h += '<th><span class="ck"></span></th>'
     h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}{" ↓" if n=="가입일" else ""}</th>' for n, _ in COL) + '</tr></thead><tbody>'
@@ -124,7 +124,9 @@ def tb(heads, rows, tight=True, on=None):
     h = f'<table class="{"tight" if tight else ""}"><colgroup>' + ''.join(f'<col style="{"width:44px" if not t else f"width:var(--col-{CW[t]})" if t in CW else ""}">' for t in heads) + '</colgroup><thead><tr>' + ''.join(f'<th>{t}</th>' for t in heads) + '</tr></thead><tbody>'
     return h + (''.join(f'<tr class="{"on" if i==on else ""}">' + ''.join(f'<td>{x or "-"}</td>' for x in r) + '</tr>' for i, r in enumerate(rows)) or f'<tr><td colspan="{len(heads)}" style="height:80px;text-align:center;color:var(--body)">데이터가 없습니다.</td></tr>') + '</tbody></table>'
 def box(heads, rows, on=None): return f'<div class="box">{tb(heads, rows, on=on)}</div>'
-def kv(*p, one=False, k3=False): return f'<div class="kv{" o1" if one else " o3" if k3 else ""}">' + ''.join(f'<div>{k}</div><div>{v or "-"}</div>' for k, v in p) + '</div>'
+def kv(*p, one=False, k3=False):
+    n = 1 if one else 3 if k3 else 2; last = len(p)-1
+    return f'<div class="kv{" o1" if one else " o3" if k3 else ""}">' + ''.join(f'<div>{k}</div><div{f" style=grid-column:{2*(i%n)+2}/-1" if i==last and len(p)%n else ""}>{v or "-"}</div>' for i, (k, v) in enumerate(p)) + '</div>'
 def opt(items, sel, kind='rd'): return '<div class="opt">' + ''.join(f'<div><span class="{kind}{" y" if i in sel else ""}">{"✓" if kind=="ck" and i in sel else ""}</span>{t}</div>' for i, t in enumerate(items)) + '</div>'
 # ───────── 판매자 상세 (탭 구성은 모든 단계에서 같고 값만 달라진다)
 DT = ['기본정보','계약·서류','업종심사','보증보험','결제·정산','메모·이력']
@@ -171,7 +173,7 @@ def sheet(id, tab, title, path, icon, pc=None, mobile=None, **bl):
 # ═════════ 1. 판매자통합관리 > 목록
 CN = [x for x, _ in COLS]
 colpop = '<div class="cs"><div class="hh">컬럼 설정</div>' + M(2, ''.join(f'<div><span class="ck {"y" if t in CN else ""}">{"✓" if t in CN else ""}</span>{t}<span class="h">⠿</span></div>' for t in CN + [x for x, _ in EX] + ['관리']).replace('<span class="ck "></span>관리','<span class="ck y">✓</span>관리'), 'div', 'li') + M(3, '<span class="btn">기본값으로</span><span class="btn p">적용</span>', 'div', 'ff') + '</div>'
-LW = 1812  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
+LW = 1840  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
 sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','grid',[
  SCR('all','전체', lst('전체', list('UJAFHGBPDQ'), {'tabs':1,'date':2,'q':3,'st':4,'ok':5,'ins':6,'stg':7,'note':8,'size':9,'col':10,'name:A':11,'st:J':12,'ok:G':13,'ins:B':14,'ai:F':15,'memo:F':16,'mg:J':17,'add':18,'page':19}, note=True),
   A(1,'단계 탭','누르면 해당 단계의 판매자만 표시합니다. 선택한 검색 조건은 유지하고, 이동한 탭에서 쓰지 않는 조건만 전체로 되돌립니다.','숫자: 해당 탭에서 담당자가 처리할 건수(검토필요 + 승인대기)'),
@@ -286,17 +288,17 @@ sh_asg = sheet('sl-assign','판매자 지정','판매자 지정','판매자통�
   A(3,'버튼 - 반려','미확인에서 빼고 처리완료로 옮깁니다. 원본, 사유, 처리자, 처리일시를 남기며 되돌릴 수 없습니다.'), modal=True)],
  policyHtml='notes/policy-assign.html', questions=[Q('반려한 서류 보관','판매자를 찾지 못한 서류에도 개인정보가 있어 **보관 기간**을 정해야 합니다.'),Q('반려 사유 목록','선택 항목은 **예시**입니다. 운영팀과 정해야 합니다.')])
 # ═════════ 2. 판매자상세
+okt = lambda ok, why='': '<span class="g" style="gap:6px">' + c(ok, 'k' if ok==OK else 'x') + (f'<span>{why}</span>' if why else '') + '</span>'  # 정산여부: 태그 옆에 사유
 def info(k):
     r = D[k]; fin = r['ok']==OK
-    return sec('판매자 정보','',kv(('판매자명',r['n']),('판매자명 (영문)','Seller '+r['k']),('아이디',r['id']),('회원등급','일반판매자'),('구분','개인사업자'),('전화번호',r['ftel']),('이메일',r['fem']),('가입일',r['joined']),('최근 접속일시','2026-12-28 09:14'),('영중소','일반'),k3=True),1) \
-     + sec('사업자 정보','',kv(('회사명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no']),('업태/업종','도소매/의류'),('서비스 구분','서비스'),('대표자 연락처',r['ftel']),('홈페이지','sample.com'),('주소',r['addr']+' 100'),k3=True),2) \
+    return sec('판매자 정보','',kv(('판매자명',r['n']),('아이디',r['id']),('전화번호',r['ftel']),('이메일',r['fem']),('가입일',r['joined']),('최근 접속일시','2026-12-28 09:14'),k3=True),1) \
+     + sec('사업자 정보','',kv(('회사명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no']),('사업자 유형','개인사업자'),('업태/업종','도소매/의류'),('대표자 연락처',r['ftel']),('홈페이지','sample.com'),('주소',r['addr']+' 100'),k3=True),2) \
      + sec('결제 정보','<span class="btn">결제·정산 보기</span>',kv(('30일 매출',r['sale']),('건당 최대 결제','220,000원' if r['sale'] else ''),('결제 사용','사용'),k3=True),3) \
-     + sec('정산 정보','',kv(('정산여부',c(r['ok'],'k' if fin else 'x')),('정산일','D+5'),('정산 은행',f'샘플은행 {r["acct"]}'),('예금주',r['n']),('정산은행 (USD)',''),k3=True),4)
+     + sec('정산 정보','',kv(('정산여부',okt(r['ok'],r['okwhy'])),('정산일','D+5'),('정산 은행',f'샘플은행 {r["acct"]}'),k3=True),4)
 d_info = sheet('sd-info','기본정보','기본정보','판매자통합관리 > 판매자 > 기본정보','user-plus',[SCR('d-info','기본', det('B','기본정보',info('B'),m={'sum':5,'nav':6}),
-  A(1,'판매자 정보','가입할 때 입력한 정보입니다. 상세에서는 개인정보를 가리지 않고 표시합니다.'),A(2,'사업자 정보','개인은 사업자등록번호를 하이픈(-)으로 표시합니다.'),
-  A(3,'결제 정보',go('주요 값만 표시합니다. 버튼 - 결제·정산 보기: 결제·정산 탭을 엽니다.','sd-pay')),A(4,'정산 정보','정산 은행은 은행명과 계좌번호를 표시합니다. 정산은행 (USD)는 등록하지 않았으면 하이픈(-)으로 표시합니다.'),
-  A(5,'현재 상태','모든 탭에서 같은 위치에 고정합니다. 칸 폭이 고정되어 있어 사유가 길면 말줄임하고, 마우스를 올리면 전체를 표시합니다.'),A(6,'이전 / 다음','목록의 검색 결과 순서대로 이동합니다.'))], policyHtml='notes/policy-detail.html', questions=[Q('서비스 구분','판매자 관리자에 있는 항목입니다. 어떤 값이 있는지 페이앱에 확인해야 합니다. 화면의 값은 예시입니다.')])
-P['d-info'] = P['d-info'].replace('<div class="app">', '<div class="app tall">')  # 스크롤 없이 모든 항목을 보여준다
+  A(1,'판매자 정보','가입할 때 입력한 정보입니다. 상세에서는 개인정보를 가리지 않고 표시합니다.'),A(2,'사업자 정보','사업자 유형: 개인 / 개인사업자 / 법인','개인은 사업자등록번호를 하이픈(-)으로 표시합니다.'),
+  A(3,'결제 정보',go('주요 값만 표시합니다. 버튼 - 결제·정산 보기: 결제·정산 탭을 엽니다.','sd-pay')),A(4,'정산 정보','정산불가면 정산여부 옆에 사유를 표시합니다.'),
+  A(5,'현재 상태','모든 탭에서 같은 위치에 고정합니다. 칸 폭이 고정되어 있어 사유가 길면 말줄임하고, 마우스를 올리면 전체를 표시합니다.'),A(6,'이전 / 다음','목록의 검색 결과 순서대로 이동합니다.'))], policyHtml='notes/policy-detail.html')
 # 계약·서류: 왼쪽 원본, 오른쪽 발송이력 → 제출서류 → 대조 결과, 처리 버튼은 하단에 모은다
 HS = ['방법','받는 곳','결과','처리자','발송일시']; HF = ['서류','제출 횟수','접수 경로','검사결과','접수일시']; HC = ['항목','계약서','첨부 서류','가입 정보','결과','확인']
 DA = ['계약서 재발송','서류 재요청','서류 수동등록','검토완료']; G = c('일치','k')
@@ -430,10 +432,10 @@ FEE = [('신용카드','사용'),('법인카드','불가'),('카드리더',''),(
 def fee(l): return box(['결제수단','사용여부','수수료','RISK','정산일'], [(t,u,"0원" if t=="가상계좌" else "0.00%","" if t in ("가상계좌","계좌이체") else "0.00%","D+5" if t in ("신용카드","계좌이체","가상계좌") or "휴대" in t else "") for t,u in l])
 def pay(m=None, over=''):
     m = m or {}
-    return det('T','결제·정산', sec('정산','',kv(('정산여부',c(NO,'x')),('정산불가 사유','기타: 판매자 요청으로 정산 보류'),('정산 은행','샘플은행 '+D['T']['acct']),('예금주','판매자T'),('처리자','담당자A'),('변경일시','2026-12-23 16:20')),m.get('set')) + sec('매출','',kv(('오늘','0원'),('이번 달','1,020,000원'),('30일 매출','1,120,000원'),('30일 결제건수','24건'),('건당 최대 결제','220,000원'),('조회일시','2026-12-28 09:00'),k3=True),m.get('sale')) + sec('결제수단별 수수료','',f'<div class="two">{fee(FEE[:9])}{fee(FEE[9:])}</div>',m.get('fee')) + sec('정산 변경이력','',box(['변경 전','변경 후','사유','처리자','일시'], [(OK,NO,"기타: 판매자 요청으로 정산 보류","담당자A","2026-12-23 16:20"),(NO,OK,"보증보험 가입 확인","시스템","2026-05-02 11:00")]),m.get('his')), over, m, acts(['정산 변경'],['정산 변경']))
+    return det('T','결제·정산', sec('정산','',kv(('정산여부',okt(NO,'기타: 판매자 요청으로 정산 보류')),('정산 은행',f'샘플은행 {D["T"]["acct"]} (예금주 판매자T)'),('처리자','담당자A'),('변경일시','2026-12-23 16:20')),m.get('set')) + sec('매출','',kv(('오늘','0원'),('이번 달','1,020,000원'),('30일 매출','1,120,000원'),('30일 결제건수','24건'),('건당 최대 결제','220,000원'),('조회일시','2026-12-28 09:00'),k3=True),m.get('sale')) + sec('결제수단별 수수료','',f'<div class="two">{fee(FEE[:9])}{fee(FEE[9:])}</div>',m.get('fee')) + sec('정산 변경이력','',box(['변경 전','변경 후','사유','처리자','일시'], [(OK,NO,"기타: 판매자 요청으로 정산 보류","담당자A","2026-12-23 16:20"),(NO,OK,"보증보험 가입 확인","시스템","2026-05-02 11:00")]),m.get('his')), over, m, acts(['정산 변경'],['정산 변경']))
 d_pay = sheet('sd-pay','결제·정산','결제·정산','판매자통합관리 > 판매자 > 결제·정산','bag',[
  SCR('d-pay','기본', pay({'set':1,'sale':2,'fee':3,'his':4,'act':5}),
-  A(1,'정산','정산여부와 정산 은행을 표시합니다.'),A(2,'매출','보증보험 기준을 넘었는지 확인할 때 봅니다. 조회한 일시를 함께 표시합니다.'),
+  A(1,'정산','정산불가면 정산여부 옆에 사유를 표시합니다. 정산가능이면 사유를 표시하지 않습니다.'),A(2,'매출','보증보험 기준을 넘었는지 확인할 때 봅니다. 조회한 일시를 함께 표시합니다.'),
   A(3,'결제수단별 수수료','결제수단마다 사용여부, 수수료, RISK, 정산일을 표시합니다. 조회만 할 수 있습니다.','화면의 수치는 예시입니다.'),
   A(4,'정산 변경이력','시스템과 담당자가 바꾼 이력을 모두 표시합니다.'),A(5,'버튼 - 정산 변경',go('심사완료 판매자만 활성됩니다.','sd-pay','settle'))),
  SCR('settle','정산 변경', pay(None,pop('정산 변경', M(1, '<div class="lb">정산여부</div>' + radio([OK,NO],NO)) + rj(['보증보험가입필요','보증보험기간만료','민원 확인','기타'],(2,3),'판매자 요청으로 정산 보류'), b('취소') + b('저장','p',4))),
