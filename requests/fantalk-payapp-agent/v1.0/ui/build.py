@@ -486,7 +486,7 @@ f_sub = sheet('sf-submit','서류 제출','서류 제출','알림톡·이메일 
 (R/'pages').mkdir(exist_ok=True); (R/'notes').mkdir(exist_ok=True)
 for f in list((R/'pages').glob('*')) + list((R/'notes').glob('*')): f.unlink()
 for k, h in P.items(): (R/f'pages/{k}.html').write_text(h, encoding='utf-8')
-spec = dict(title='페이앱 운영센터 화면 기획', version='v1.0', date='2026-12-28', revisions=[dict(version='v1.0', date='2026-12-28', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
+spec = dict(title='페이앱 운영센터 화면 기획', version='v1.0', date='2026-12-29', revisions=[dict(version='v1.0', date='2026-12-29', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
  dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title='업무 흐름과 처리상태', kind='html', htmlFile='notes/ov-status.html', open=True)])]),
  dict(id='sellers', title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
  dict(id='detail', title='판매자 상세', icon='layout-split', sheets=[d_info, d_doc, d_biz, d_ins, d_pay, d_memo]),
