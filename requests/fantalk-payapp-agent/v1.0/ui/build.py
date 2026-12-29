@@ -436,7 +436,7 @@ d_ins = sheet('sd-ins','보증보험','보증보험','판매자통합관리 > �
  SCR('agree-al','동의완료 처리', insJ(None,alert('판매자의 SGI 동의를<br>확인하셨습니까?')),
   A(1,'문구',dict(t='안내 문구 ',copy='판매자의 SGI 동의를 확인하셨습니까?')),A(2,'버튼 - 확인','SGI에 신청서를 보내고 자동처리중(SGI심사중)으로 바뀝니다. 확인한 담당자와 일시를 남깁니다.'), alarm=True)],
  policyHtml='notes/policy-ins.html',
- questions=[*PQ('cert','over'),Q('법인 동의','**법인 판매자도 SGI 개인정보 동의가 필요한지** 보증보험 담당자에게 확인해야 합니다.')])
+ questions=[*PQ('cert','over'),Q('SGI 최종 거절','SGI가 끝까지 거절하면 판매자를 **어떻게 종료할지** 정해야 합니다. 지금 화면은 보증보험을 다시 신청할 수만 있습니다.'),Q('법인 동의','**법인 판매자도 SGI 개인정보 동의가 필요한지** 보증보험 담당자에게 확인해야 합니다.')])
 # 결제·정산
 FEE = [('신용카드','사용'),('법인카드','불가'),('카드리더',''),('휴대전화(직계약)','안함'),('휴대전화(실물)','안함'),('휴대전화(디지털)','안함'),('등록결제',''),('계좌이체','사용'),('가상계좌','안함'),('네이버페이','사용'),('카카오페이','불가'),('스마일페이','사용'),('위챗페이',''),('애플페이','사용'),('페이코','사용'),('내통장결제','사용'),('토스페이','사용'),('해외카드','')]
 def fee(l): return box(['결제수단','사용여부','수수료','RISK','정산일'], [(t,u,"0원" if t=="가상계좌" else "0.00%","" if t in ("가상계좌","계좌이체") else "0.00%","D+5" if t in ("신용카드","계좌이체","가상계좌") or "휴대" in t else "") for t,u in l])
@@ -506,6 +506,7 @@ OV = [
  [s('서류확인'),AU,'AI서류검사','AI가 서류를 검사하는 중','통과하면 업종심사'],
  ['',RV,'판독불가','AI가 글자나 서류 종류를 읽지 못함','직접확인 또는 서류 재요청'],
  ['',RV,'정보불일치','서류와 계약서·가입 정보가 다름','직접확인 또는 서류 재요청'],
+ ['',RV,'서류누락','필수 서류가 없음','서류 재요청 또는 서류 수동등록'],
  ['',WT,'서류재요청','판매자에게 서류를 다시 요청함','제출하면 AI서류검사'],
  [s('업종심사'),AU,'AI업종조사','AI가 업종을 조사하는 중','승인대기 또는 업종확인'],
  ['',AP,'-','AI가 문제를 찾지 못함','승인하면 심사완료'],
@@ -514,12 +515,15 @@ OV = [
  ['',WT,'업종증빙요청','업종을 확인할 자료를 판매자에게 요청함','제출하면 업종확인'],
  [s('보증보험'),WT,'동의대기','판매자의 SGI 동의를 기다림','동의완료 후 SGI 신청'],
  ['',AU,'SGI심사중','SGI에 신청서를 보내고 가입을 기다림','가입 확인되면 심사완료'],
- ['',RV,'SGI보완요청','SGI가 보완을 요청하거나 거절함','다시 신청 또는 거절'],
+ ['',RV,'SGI보완요청','SGI가 보완을 요청하거나 거절함','보증보험 다시 신청'],
  [s('심사완료'),'-','-','처리할 일이 없음','-'],
  ['',RV,'기준초과','보증보험 없이 건당 50만원 또는 월 매출 500만원을 넘음','보증보험 신청'],
  ['',RV,'한도초과','매출이 가입한 보증금액을 넘음','증액 신청'],
  ['',RV,'갱신확인','보증보험이 만료예정이거나 기간만료됨','갱신 신청 또는 미갱신 처리'],
- ['',RV,'반영실패','정산 변경이 페이앱에 반영되지 않음','다시 처리']]
+ ['',RV,'반영실패','정산 변경이 페이앱에 반영되지 않음','다시 처리'],
+ ['',WT,'동의대기','증액·갱신을 신청하고 판매자의 SGI 동의를 기다림','동의완료 후 SGI 신청'],
+ ['',AU,'SGI심사중','SGI에 증액·갱신 신청서를 보내고 가입을 기다림','가입 확인되면 처리할 일 없음'],
+ ['',RV,'SGI보완요청','SGI가 증액·갱신에 보완을 요청하거나 거절함','보증보험 다시 신청']]
 def ovt():
     """진행단계, 처리상태, 누구 차례는 이어지는 같은 값끼리 셀을 합친다"""
     who = lambda r: '시스템' if r[2][:2]=='AI' else 'SGI' if r[2]=='SGI심사중' else WHO[r[1]]
@@ -534,7 +538,35 @@ def ovt():
             n = span(i, lambda x: x[1] == r[1]); h += f'<td rowspan="{n}">{r[1]}</td><td rowspan="{n}">{who(r)}</td>'
         h += ''.join(f'<td>{x}</td>' for x in r[2:]) + '</tr>'
     return h + '</tbody></table></div>\n'
-N('ov-status', ovt())
+def flow():
+    """개요 흐름도. OV에서 처리상태와 사유만 뽑는다. 이미지는 ui/flow.py가 만든다"""
+    cols = []
+    for r in OV:
+        if r[0]: cols.append((re.sub('<.*?>', '', r[0]), []))
+        g = cols[-1][1]
+        if not g or g[-1][0] != r[1]: g.append((r[1], []))
+        if r[2] != '-': g[-1][1].append(r[2])
+    go_ = ['서명','서류 통과','보증보험 신청','가입 확인']
+    h = '<div class="by"><span>보증보험이 필요 없으면 바로 심사완료</span></div><div class="row">'
+    for i, (t, g) in enumerate(cols):
+        h += f'<div class="col{" opt" if t=="보증보험" else ""}"><h3><i>{i+1}</i>{t}{"<em>필요 시</em>" if t=="보증보험" else ""}</h3>'
+        same = i == 4  # 심사완료의 증액·갱신은 보증보험과 같은 상태를 거치므로 한 줄로 줄인다
+        for j, (st, w) in enumerate(g[:2] if same else g):
+            if st == '-': h += '<div class="g"><span class="c n">처리할 일 없음</span></div><p class="mid">이용 중 일이 생기면</p>'; continue
+            h += f'<div class="g"><span class="c {ST[st]}">{st}</span>' + ''.join(f'<b>{x}</b>' for x in w) + '</div>'
+        h += ('<p class="mid">증액·갱신을 신청하면<br>4 보증보험과 같은 순서로 진행</p>' if same else '') + '</div>' + (f'<div class="ar"><span>{go_[i]}</span><svg width="44" height="12"><path d="M0 6H40M34 1l6 5-6 5" fill="none" stroke="#171717" stroke-width="1.6"/></svg></div>' if i < 4 else '')
+    key = ''.join(f'<div><span class="c {k}">{t}</span>{d}</div>' for t, k, d in ((RV,'o','담당자가 확인할 일'),(AP,'k','담당자가 승인만 하면 끝'),(WT,'v','판매자 답을 기다림'),(AU,'x','시스템이나 SGI가 처리 중')))
+    css = """*{box-sizing:border-box;margin:0}body{width:1600px;padding:40px;background:#fff;color:#171717;font:16px/1.5 Pretendard,"Noto Sans CJK KR",sans-serif}
+h2{font-size:26px;margin-bottom:14px}.key{display:flex;gap:28px;margin-bottom:26px;font-size:16px}.key div{display:flex;align-items:center;gap:8px}
+.c{display:inline-block;padding:3px 11px;border-radius:99px;font-weight:700;font-size:15px;white-space:nowrap}.o{background:#ffefcf;color:#ab570a}.k{background:#d3e5ff;color:#0761d1}.v{background:#d8ccf1;color:#4c2889}.x{background:#ebebeb;color:#4d4d4d}.n{background:#fff;color:#4d4d4d;border:1px solid #c9c9c9}
+.by{position:relative;height:42px;margin:0 122px 0 784px;border:2px dashed #8f8f8f;border-bottom:0;border-radius:12px 12px 0 0}.by:after{content:"";position:absolute;right:-7px;bottom:-3px;border:6px solid transparent;border-top:9px solid #8f8f8f;border-bottom:0}.by span{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#fff;padding:0 10px;white-space:nowrap;font-weight:600;color:#4d4d4d}
+.row{display:flex;align-items:stretch}.col{flex:1;border:1.5px solid #c9c9c9;border-radius:12px;padding:16px 14px;background:#fff}.opt{border-style:dashed}
+h3{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:14px}h3 i{width:26px;height:26px;border-radius:99px;background:#171717;color:#fff;font:700 15px/26px inherit;font-style:normal;text-align:center;font-size:15px;line-height:26px}h3 em{font-style:normal;font-size:14px;font-weight:500;color:#666}
+.g{padding:10px 0;border-top:1px solid #ebebeb}.g b{display:block;font-weight:500;font-size:17px;margin:5px 0 0 4px}.mid{padding:8px 0;font-size:15px;color:#4d4d4d;border-top:1px solid #ebebeb}
+.ar{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:2px}.ar span{font-size:13px;color:#4d4d4d;white-space:nowrap;order:2}"""
+    return f'<!doctype html><meta charset="utf-8"><style>{css}</style><h2>판매자 심사 흐름</h2><div class="key">{key}</div>{h}</div>'
+(R / 'ui/flow.html').write_text(flow(), encoding='utf-8')
+N('ov-status', '<p><img src="notes/ov-flow.png" alt="판매자 심사 흐름: 진행단계별 처리상태와 사유" style="width:100%;height:auto"></p>\n' + ovt())
 # 정책 탭: 화면이나 디스크립션으로 알 수 있는 내용은 쓰지 않는다. 해당 탭에만 적용되는 기준만 쓴다
 N('policy-list', L(('개인정보 가림','목록은 이름, 전화번호, 이메일, 계좌번호를 일부 가립니다. 사업자 정보는 가리지 않습니다.'),('보증보험 탭 대상','보증보험 단계 판매자와, 심사완료 판매자 중 가입·증액·갱신 업무가 있는 판매자'),('동시 처리','다른 담당자가 먼저 처리한 판매자는 처리하지 않고 최신 상태를 다시 불러옵니다.')))
 N('policy-register', L(('등록 대상','우편으로 받은 서류, 자동으로 들어오지 않은 유캔싸인·메일 서류'),('접수 우선순위','유캔싸인을 보냈더라도 메일·우편 서류가 먼저 오면 그 서류로 진행합니다.')))
