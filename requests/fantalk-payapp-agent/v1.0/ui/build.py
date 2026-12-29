@@ -74,8 +74,8 @@ def manage(r):
 # 컬럼 설정에서 추가할 수 있는 항목
 EX = [('사업자 구분','sm'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 은행','lg')]
 def grid(keys, m=None, sel=None, allc=False):
-    COL = ([(n, w or 'lg') for n, w in COLS] + EX if allc else COLS) + [MG]
-    m = m or {}; h = (f'<table class="stk mg" style="width:{sum(dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else f'<table class="mg{" pick" if sel is not None else ""}">') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
+    COL = ([(n, w or 240) for n, w in COLS] + EX if allc else COLS) + [MG]  # AI 업종조사는 최소 240, 기본·전체 컬럼에서 같은 폭
+    m = m or {}; h = (f'<table class="stk mg" style="width:{sum(w if isinstance(w, int) else dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else f'<table class="mg{" pick" if sel is not None else ""}">') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
     if sel is not None: h += '<th><span class="ck"></span></th>'
     h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}{" ↓" if n=="가입일" else ""}</th>' for n, _ in COL) + '</tr></thead><tbody>'
     def td(k, f, inner, cls=''):
@@ -181,7 +181,7 @@ def sheet(id, tab, title, path, icon, pc=None, mobile=None, **bl):
 # ═════════ 1. 판매자통합관리 > 목록
 CN = [x for x, _ in COLS]
 colpop = '<div class="cs"><div class="hh">컬럼 설정</div>' + M(2, ''.join(f'<div><span class="ck {"y" if t in CN else ""}">{"✓" if t in CN else ""}</span>{t}<span class="h">⠿</span></div>' for t in CN + [x for x, _ in EX] + ['관리']).replace('<span class="ck "></span>관리','<span class="ck y">✓</span>관리'), 'div', 'li') + M(3, '<span class="btn">기본값으로</span><span class="btn p">적용</span>', 'div', 'ff') + '</div>'
-LW = 1840  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
+LW = 1836  # 목록은 모든 컬럼이 가로 스크롤 없이 보이는 폭으로 그린다
 sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','grid',[
  SCR('all','전체', lst('전체', list('UJAFHGBPDQ'), {'tabs':1,'date':2,'q':3,'st':4,'ok':5,'ins':6,'stg':7,'note':8,'size':9,'col':10,'name:A':11,'st:J':12,'ok:G':13,'ins:B':14,'ai:F':15,'memo:F':16,'mg:J':17,'add':18,'page':19}, note=True),
   A(1,'단계 탭','누르면 해당 단계의 판매자만 표시합니다. 선택한 검색 조건은 유지하고, 이동한 탭에서 쓰지 않는 조건만 전체로 되돌립니다.','숫자: 해당 탭에서 담당자가 처리할 건수(검토필요 + 승인대기)'),
