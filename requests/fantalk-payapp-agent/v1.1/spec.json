@@ -5113,7 +5113,7 @@
          "label": "전체",
          "html": "pages/creq.html",
          "css": "ui/pages.css",
-         "fit": 1908,
+         "fit": 1796,
          "annotations": [
           {
            "n": 1,
@@ -5554,7 +5554,7 @@
          "label": "전체",
          "html": "pages/cdep.html",
          "css": "ui/pages.css",
-         "fit": 1908,
+         "fit": 1796,
          "annotations": [
           {
            "n": 1,
@@ -5995,7 +5995,7 @@
          "label": "전체",
          "html": "pages/cref.html",
          "css": "ui/pages.css",
-         "fit": 1908,
+         "fit": 1796,
          "annotations": [
           {
            "n": 1,
@@ -6071,7 +6071,7 @@
          "group": "알림",
          "html": "pages/refbulk.html",
          "css": "ui/pages.css",
-         "fit": 1908,
+         "fit": 1796,
          "annotations": [
           {
            "n": 1,
