@@ -221,7 +221,7 @@ ${drawers}${bar}</section>`;
   const chapters = spec.chapters || [];
   // 번호 마커 ON/OFF: 왼쪽 메뉴(LNB) 맨 아래. 문서 전체에 함께 적용하며, LNB가 상단 탭으로 바뀌는 폭에서는 숨기고 번호를 항상 표시한다
   const marksBtn = '<button type="button" class="marks-btn" role="switch" aria-checked="true">번호 마커<span class="marks-sw" aria-hidden="true"></span></button>';
-  const nav = chapters.map((c, i) => `<button type="button" class="tab${i === 0 ? ' active' : ''}" data-chapter-btn="${esc(c.id)}">${icon(c.icon)}<span class="tab-label">${esc(c.title)}</span>${c.badge ? badge(c.badge) : ''}</button>`).join('') + marksBtn;
+  const nav = chapters.map((c, i) => `${c.divider ? '<hr class="tab-line">' : ''}<button type="button" class="tab${i === 0 ? ' active' : ''}" data-chapter-btn="${esc(c.id)}">${icon(c.icon)}<span class="tab-label">${esc(c.title)}</span>${c.badge ? badge(c.badge) : ''}</button>`).join('') + marksBtn;
   const body = chapters.map((c, i) => {
     uniq(c.id);
     const sheets = c.sheets || [];

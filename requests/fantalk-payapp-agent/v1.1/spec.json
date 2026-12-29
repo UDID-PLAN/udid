@@ -37,7 +37,7 @@
        "open": true
       },
       {
-       "title": "판매자 심사 흐름과 처리상태",
+       "title": "판매자심사 흐름과 처리상태",
        "kind": "html",
        "htmlFile": "notes/ov-status.html",
        "open": true
@@ -54,6 +54,7 @@
   },
   {
    "id": "sellers",
+   "divider": true,
    "title": "판매자통합관리",
    "icon": "grid",
    "sheets": [
@@ -1891,7 +1892,7 @@
   },
   {
    "id": "detail",
-   "title": "판매자 상세",
+   "title": "판매자상세",
    "icon": "layout-split",
    "sheets": [
     {
@@ -5094,6 +5095,7 @@
   },
   {
    "id": "cancel",
+   "divider": true,
    "title": "결제취소관리",
    "icon": "link",
    "sheets": [
@@ -6404,7 +6406,7 @@
   },
   {
    "id": "cdetail",
-   "title": "결제취소 상세",
+   "title": "결제취소상세",
    "icon": "layout-split",
    "sheets": [
     {
@@ -7965,7 +7967,8 @@
   },
   {
    "id": "submit",
-   "title": "판매자 화면",
+   "divider": true,
+   "title": "판매자화면",
    "icon": "phone",
    "sheets": [
     {

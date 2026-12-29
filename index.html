@@ -342,7 +342,7 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
 .tab-label { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .spec-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 /* 번호 마커 스위치: LNB 맨 아래. LNB가 상단 탭으로 바뀌면 숨긴다 */
-.marks-btn { display: none; }
+.marks-btn, .tab-line { display: none; }
 .marks-sw { display: inline-flex; width: calc(var(--sp-4) * 2); height: var(--sp-4); box-sizing: border-box; border: var(--bw-focus) solid var(--faint); border-radius: var(--radius-full); background: var(--faint); }
 .marks-sw::before { content: ""; width: calc(var(--sp-4) - var(--bw-focus) * 2); height: calc(var(--sp-4) - var(--bw-focus) * 2); border-radius: var(--radius-full); background: var(--surface); }
 .marks-btn[aria-checked="true"] .marks-sw { justify-content: flex-end; border-color: var(--link); background: var(--link); }
@@ -354,6 +354,7 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
   body.spec > nav.tabs > .tab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 0; row-gap: var(--sp-1); min-width: 0; padding: var(--sp-2) var(--sp-3); border: 0; border-left: var(--bw-focus) solid transparent; border-top-right-radius: var(--radius-sm); border-bottom-right-radius: var(--radius-sm); text-align: left; white-space: normal; }
   body.spec > nav.tabs > .tab.active { border-left-color: var(--link); background: var(--link-tint); }
   .marks-btn { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: auto; padding: var(--sp-3); border: 0; border-top: var(--bw) solid var(--hairline); background: transparent; color: var(--body); font-family: inherit; font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: var(--fw-medium); cursor: pointer; }
+  .tab-line { display: block; flex: none; width: 100%; margin: var(--sp-2) 0; border: 0; border-top: var(--bw) solid var(--hairline); }
   .marks-btn:hover { color: var(--ink); }
   body.spec > nav.tabs > .tab > .ico { grid-column: 1; height: var(--lh-sm); margin-right: var(--sp-2); }
   body.spec > nav.tabs > .tab > .tab-label, body.spec > nav.tabs > .tab > .tag { grid-column: 2; justify-self: start; margin-left: 0; }

@@ -493,12 +493,12 @@ exec(compile((R/'ui/cancel.py').read_text(encoding='utf-8'), 'cancel.py', 'exec'
 for f in list((R/'pages').glob('*')) + list((R/'notes').glob('*')): f.unlink()
 for k, h in P.items(): (R/f'pages/{k}.html').write_text(h, encoding='utf-8')
 spec = dict(title='페이앱 운영센터 화면 기획', version='v1.1', date='2026-12-29', revisions=[dict(version='v1.1', date='2026-12-29', reason='결제취소관리 추가, 설명 문구 간소화', changes='결제취소관리(취소요청, 입금내역, 초과환급)와 상세, 판매자 결제취소 안내 추가. 메뉴명 입금취소관리에서 결제취소관리로 변경. 전체 설명, 정책, 확인 필요를 단답형으로 변경', author='최수빈', reviewer='-'), dict(version='v1.0', date='2026-12-29', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
- dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title='판매자 심사 흐름과 처리상태', kind='html', htmlFile='notes/ov-status.html', open=True), dict(title='결제취소 흐름과 상태', kind='html', htmlFile='notes/ov-cancel.html', open=True)])]),
- dict(id='sellers', title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
- dict(id='detail', title='판매자 상세', icon='layout-split', sheets=[d_info, d_doc, d_biz, d_ins, d_pay, d_memo]),
- dict(id='cancel', title='결제취소관리', icon='link', sheets=[cq, cdp, crf]),
- dict(id='cdetail', title='결제취소 상세', icon='layout-split', sheets=[c_pay, c_dep, c_memo]),
- dict(id='submit', title='판매자 화면', icon='phone', sheets=[f_send, f_sub, f_agr, f_pick])])
+ dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title='판매자심사 흐름과 처리상태', kind='html', htmlFile='notes/ov-status.html', open=True), dict(title='결제취소 흐름과 상태', kind='html', htmlFile='notes/ov-cancel.html', open=True)])]),
+ dict(id='sellers', divider=True, title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
+ dict(id='detail', title='판매자상세', icon='layout-split', sheets=[d_info, d_doc, d_biz, d_ins, d_pay, d_memo]),
+ dict(id='cancel', divider=True, title='결제취소관리', icon='link', sheets=[cq, cdp, crf]),
+ dict(id='cdetail', title='결제취소상세', icon='layout-split', sheets=[c_pay, c_dep, c_memo]),
+ dict(id='submit', divider=True, title='판매자화면', icon='phone', sheets=[f_send, f_sub, f_agr, f_pick])])
 (R/'spec.json').write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding='utf-8')
 N = lambda n, t: (R/f'notes/{n}.html').write_text(t, encoding='utf-8')
 T = lambda h, rows: '<div class="table-wrap"><table><thead><tr>' + ''.join(f'<th>{x}</th>' for x in h) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in rows) + '</tbody></table></div>\n'
@@ -575,9 +575,9 @@ h2{font-size:26px;margin-bottom:14px}.key{display:flex;gap:28px;margin-bottom:26
 h3{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:14px}h3 i{width:26px;height:26px;border-radius:99px;background:#171717;color:#fff;font:700 15px/26px inherit;font-style:normal;text-align:center;font-size:15px;line-height:26px}h3 em{font-style:normal;font-size:14px;font-weight:500;color:#666}
 .g{padding:10px 0;border-top:1px solid #ebebeb}.g b{display:block;font-weight:500;font-size:17px;margin:5px 0 0 4px}.mid{padding:8px 0;font-size:15px;color:#4d4d4d;border-top:1px solid #ebebeb}
 .ar{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:2px}.ar span{font-size:13px;color:#4d4d4d;white-space:nowrap;order:2}"""
-    return f'<!doctype html><meta charset="utf-8"><style>{css}</style><h2>판매자 심사 흐름</h2><div class="key">{key}</div>{h}</div>'
+    return f'<!doctype html><meta charset="utf-8"><style>{css}</style><h2>판매자심사 흐름</h2><div class="key">{key}</div>{h}</div>'
 (R / 'ui/flow.html').write_text(flow(), encoding='utf-8')
-N('ov-status', '<p><img src="ui/ov-flow.png" alt="판매자 심사 흐름: 진행단계별 처리상태와 사유" style="width:100%;height:auto"></p>\n' + ovt())
+N('ov-status', '<p><img src="ui/ov-flow.png" alt="판매자심사 흐름: 진행단계별 처리상태와 사유" style="width:100%;height:auto"></p>\n' + ovt())
 # 정책 탭: 화면이나 디스크립션으로 알 수 있는 내용은 쓰지 않는다. 해당 탭에만 적용되는 기준만 쓴다
 N('policy-list', L(('개인정보 가림','목록: 이름, 전화번호, 이메일, 계좌번호 일부 가림<br>사업자 정보는 가리지 않음'),('보증보험 탭 대상','보증보험 단계 판매자<br>심사완료 중 가입, 증액, 갱신 업무가 있는 판매자'),('동시 처리','다른 담당자가 먼저 처리한 건은 처리하지 않고 최신 상태로 갱신')))
 N('policy-register', L(('등록 대상','우편 서류, 자동 접수되지 않은 유캔싸인·메일 서류'),('접수 우선순위','유캔싸인 발송 후라도 메일·우편 서류가 먼저 오면 그 서류로 진행')))
