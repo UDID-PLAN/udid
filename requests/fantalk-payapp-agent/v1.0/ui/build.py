@@ -53,7 +53,7 @@ def fill(keys, stage, st, why, ok=NO, okwhy=B4, ym='2026-12', n=14, **kw):
 def cell(a, sub=''): return f'<span class="e">{a or "-"}</span>' + (f'<span class="sub">{sub}</span>' if sub else '')
 # 폭은 디자인시스템 표 토큰(xs 96 · sm 120 · md 160 · lg 192)만 쓰고 AI 업종조사가 남는 폭(최소 240)을 채운다
 COLS = [('판매자정보','md'),('사업자정보','lg'),('가입일','xs'),('진행단계','xs'),('처리상태','sm'),('정산여부','sm'),('보증보험상태','md'),('30일 매출','sm'),('AI 업종조사',''),('최근메모','md')]
-MG = ('관리','md')
+MG = ('관리','sm')
 G_ = '실물 상품을 파는 일반 상거래입니다.'
 AIS = {'K':('도자기 그릇 · 홈페이지',G_), 'C':('여성 의류 · 블로그',G_), 'F':('온라인 강의 · 홈페이지','월 정기결제로 판매하며 환불 기준 확인이 필요합니다.'), 'I':('인테리어 소품 · 인스타그램','판매 상품을 확인할 수 없습니다.'),
  'J':('회원권 · 홈페이지','6개월 이상 회원권을 선결제로 판매합니다.'), 'Y':('여행 상품 · 홈페이지','결제 후 이용까지 기간이 깁니다.'), 'Z':('온라인 강의 · 블로그','무형 상품을 정기결제로 판매합니다.'), 'R':('취급 제한 상품 · 블로그','취급이 제한된 상품을 판매합니다.')}
@@ -74,7 +74,7 @@ def manage(r):
 # 컬럼 설정에서 추가할 수 있는 항목
 EX = [('사업자 구분','sm'),('최근 접속일','xs'),('서류 접수일시','md'),('정산 은행','lg')]
 def grid(keys, m=None, sel=None, allc=False):
-    COL = ([(n, w or 240) for n, w in COLS] + EX if allc else COLS) + [MG]  # AI 업종조사는 최소 240, 기본·전체 컬럼에서 같은 폭
+    COL = ([(n, w or 280) for n, w in COLS] + EX if allc else COLS) + [MG]  # AI 업종조사는 최소 240. 미리보기에서 기본 컬럼과 같은 폭(280)으로 맞춘다
     m = m or {}; h = (f'<table class="stk mg" style="width:{sum(w if isinstance(w, int) else dict(xs=96,sm=120,md=160,lg=192)[w] for _, w in COL)}px">' if allc else f'<table class="mg{" pick" if sel is not None else ""}">') + '<colgroup>' + ('<col style="width:32px">' if sel is not None else '') + ''.join(f'<col style="{f"width:{w}px" if isinstance(w, int) else f"width:var(--col-{w})" if w else ""}">' for _, w in COL) + '</colgroup><thead><tr>'
     if sel is not None: h += '<th><span class="ck"></span></th>'
     h += ''.join(f'<th{" class=num" if n=="30일 매출" else ""}>{n}{" ↓" if n=="가입일" else ""}</th>' for n, _ in COL) + '</tr></thead><tbody>'
