@@ -74,7 +74,7 @@ def clst(tab, m=None, over='', rows=None, sel=None):
     if tab == '초과환급': fs_ = f1 + f2 + P1('rf','환급상태',RT)
     else: fs_ = f1 + f2 + P1('mt','매칭상태',MT) + P1('pt','처리상태',PT) + P1('ut','입금유형',UT) + P1('rf','환급상태',RT)
     tot = dict(취소요청='1,707',입금내역='523',초과환급='5')[tab]
-    left = q('sel', f'<span>선택 <b style="color:var(--link-deep)">{len(sel)}</b> / 총 <b>{tot}</b>건 · 초과금액 합계 <b>4,138원</b></span><span class="btn p">선택환급완료</span>', 'g') if sel is not None else f'<span>총 <b>{0 if rows==[] else tot}</b>건' + (' · 입금금액 합계 <b>41,208,400원</b>' if tab=='입금내역' else '') + '</span>'
+    left = q('sel', f'<span>선택 <b style="color:var(--link-deep)">{len(sel)}</b> / 총 <b>{tot}</b>건</span><span class="btn p">선택환급완료</span>', 'g') if sel is not None else f'<span>총 <b>{0 if rows==[] else tot}</b>건'+'</span>'
     bar = f'<div class="bar">{left}<span class="sp"></span><span class="btn">50개 보기 ▾</span>{q("xls","엑셀 다운로드","btn")}<span class="btn">컬럼 설정</span></div>'
     cols, rs = dict(취소요청=(QC,QROWS),입금내역=(DC,DROWS),초과환급=(RC,RROWS))[tab]
     rs = rs if rows is None else rows
