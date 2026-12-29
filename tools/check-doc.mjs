@@ -22,6 +22,7 @@ const PROBE = `<script>window.addEventListener('load',function(){
 var out=[];var vw=document.documentElement.clientWidth;
 function scrollParent(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p);if(/(auto|scroll|hidden)/.test(o.overflowX)&&p.scrollWidth>=p.clientWidth)return p;}return null;}
 function scan(tag){
+  vw=document.documentElement.clientWidth; // 짧은 화면은 세로 스크롤바가 사라져 폭이 달라지므로 화면마다 다시 잰다
   if(document.documentElement.scrollWidth>vw+1)out.push(tag+'페이지 가로 스크롤 '+document.documentElement.scrollWidth+'px > '+vw+'px');
   var seen=0;document.querySelectorAll('body *').forEach(function(e){
     if(seen>=3||e.ownerSVGElement)return;var r=e.getBoundingClientRect();if(!r.width||!r.height||r.right<=vw+1)return;
