@@ -65,8 +65,8 @@
     {
       "version": "v1.1",
       "date": "2026-12-29",
-      "summary": "결제취소관리 추가, 문구 간소화",
-      "changes": "결제취소관리 추가, 문구 간소화",
+      "summary": "결제취소관리 추가",
+      "changes": "결제취소관리 추가",
       "reason": "-",
       "author": "최수빈",
       "reviewer": "-"
