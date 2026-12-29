@@ -566,7 +566,7 @@ h3{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:14px}h3 
 .ar{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:2px}.ar span{font-size:13px;color:#4d4d4d;white-space:nowrap;order:2}"""
     return f'<!doctype html><meta charset="utf-8"><style>{css}</style><h2>판매자 심사 흐름</h2><div class="key">{key}</div>{h}</div>'
 (R / 'ui/flow.html').write_text(flow(), encoding='utf-8')
-N('ov-status', '<p><img src="notes/ov-flow.png" alt="판매자 심사 흐름: 진행단계별 처리상태와 사유" style="width:100%;height:auto"></p>\n' + ovt())
+N('ov-status', '<p><img src="ui/ov-flow.png" alt="판매자 심사 흐름: 진행단계별 처리상태와 사유" style="width:100%;height:auto"></p>\n' + ovt())
 # 정책 탭: 화면이나 디스크립션으로 알 수 있는 내용은 쓰지 않는다. 해당 탭에만 적용되는 기준만 쓴다
 N('policy-list', L(('개인정보 가림','목록은 이름, 전화번호, 이메일, 계좌번호를 일부 가립니다. 사업자 정보는 가리지 않습니다.'),('보증보험 탭 대상','보증보험 단계 판매자와, 심사완료 판매자 중 가입·증액·갱신 업무가 있는 판매자'),('동시 처리','다른 담당자가 먼저 처리한 판매자는 처리하지 않고 최신 상태를 다시 불러옵니다.')))
 N('policy-register', L(('등록 대상','우편으로 받은 서류, 자동으로 들어오지 않은 유캔싸인·메일 서류'),('접수 우선순위','유캔싸인을 보냈더라도 메일·우편 서류가 먼저 오면 그 서류로 진행합니다.')))
