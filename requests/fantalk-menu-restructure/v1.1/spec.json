@@ -7,7 +7,7 @@
    "version": "v1.1",
    "date": "2026-12-29",
    "reason": "-",
-   "changes": "v2 메뉴 구조 확인사항 정리",
+   "changes": "v2 메뉴 구조 확인사항 작성",
    "author": "최수빈",
    "reviewer": "-"
   },
@@ -23,26 +23,924 @@
  "chapters": [
   {
    "id": "overview",
-   "title": "확인사항",
-   "icon": "help",
+   "title": "개요",
+   "icon": "book",
    "sheets": [
     {
      "id": "ov-main",
      "type": "document",
-     "title": "확인사항",
+     "title": "개요",
      "sections": [
       {
        "title": "개정이력",
        "kind": "revisions",
        "open": true
-      },
-      {
-       "title": "확인사항",
-       "kind": "html",
-       "htmlFile": "notes/questions.html",
-       "open": true
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "title": "홈",
+   "icon": "monitor",
+   "sheets": [
+    {
+     "id": "hm-today",
+     "tab": "오늘 할 일",
+     "title": "오늘 할 일",
+     "menuPath": "홈 > 오늘 할 일",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-today.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 36.3,
+           "y": 1.6,
+           "w": 3.65,
+           "h": 2.9
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "홈",
+           "lines": [
+            "홈 메뉴가 유지되어 있고 오늘 할 일, 시작하기, 리포트로 구성됨",
+            "개편안에서는 홈을 없앴는데, 홈을 별도 대메뉴로 유지한 이유 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-eg-inbox.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 38.54,
+           "y": 1.6,
+           "w": 22.86,
+           "h": 5.7
+          },
+          {
+           "n": 2,
+           "x": 0.2,
+           "y": 9.4,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "대메뉴",
+           "lines": [
+            "홈을 없애고 응대, 지식관리, 팬톡AI, 설정 4개로 구성했음"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "받은 문의",
+           "lines": [
+            "로그인하면 받은 문의가 첫 화면으로 열리도록 했음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "hm-start",
+     "tab": "시작하기",
+     "title": "시작하기",
+     "menuPath": "홈 > 시작하기",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-start.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.21,
+           "y": 10.32,
+           "w": 10.42,
+           "h": 4.83,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "시작하기",
+           "lines": [
+            "초기 설정이 홈 아래 고정 메뉴로 들어가 있음",
+            "설정을 모두 마친 뒤에도 이 메뉴가 계속 남는지 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-ob-first-open.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 76.51,
+           "y": 1.6,
+           "w": 8.59,
+           "h": 5.7
+          },
+          {
+           "n": 2,
+           "x": 72.19,
+           "y": 9.74,
+           "w": 26.53,
+           "h": 80.52
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "체크리스트",
+           "lines": [
+            "초기 설정을 메뉴 대신 헤더 체크리스트로 제공함"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "최소 설정을 마쳤어요",
+           "lines": [
+            "필수 설정을 마치고 버튼을 누르면 헤더에서 체크리스트가 사라짐"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "hm-report",
+     "tab": "리포트",
+     "title": "리포트",
+     "menuPath": "홈 > 리포트",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-report.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.21,
+           "y": 15.37,
+           "w": 10.42,
+           "h": 4.83,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "리포트",
+           "lines": [
+            "AI와 상담원의 응대 성과를 홈 아래 리포트에서 확인함",
+            "개편안에서는 응대 아래에 뒀는데, 리포트를 홈으로 옮긴 이유 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-eg-perf.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.2,
+           "y": 40.2,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "응대 성과",
+           "lines": [
+            "응대 현황과 응대 리포트를 응대 > 응대 성과로 묶었음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "inbox",
+   "title": "받은 문의",
+   "icon": "bell",
+   "sheets": [
+    {
+     "id": "in-chat",
+     "tab": "대화",
+     "title": "대화",
+     "menuPath": "받은 문의 > 대화",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-inbox.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.21,
+           "y": 11.64,
+           "w": 3.75,
+           "h": 6.15,
+           "pin": "right"
+          },
+          {
+           "n": 2,
+           "x": 4.53,
+           "y": 25.36,
+           "w": 11.88,
+           "h": 3.51
+          },
+          {
+           "n": 3,
+           "x": 4.53,
+           "y": 40.83,
+           "w": 11.88,
+           "h": 3.51
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "위험신호",
+           "lines": [
+            "여러 고객이 같은 문제를 알려 오면 묶어서 감지하는 메뉴임",
+            "아래 위험 대화와 이름이 비슷해 구분이 어려움. 두 메뉴를 따로 둔 이유와 둘 다 필요한지 문의"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "위험 대화",
+           "lines": [
+            "법적·위기 문의로 분류된 대화만 모아 보여줌"
+           ]
+          },
+          {
+           "n": 3,
+           "title": "지식 보완 대화",
+           "lines": [
+            {
+             "t": "지식에는 지식 개선 메뉴가 따로 있음 ",
+             "go": {
+              "sheet": "kn-review",
+              "state": "v2",
+              "label": "화면 보기"
+             }
+            },
+            "지식 보완 대화와 지식 개선이 같은 목록인지, 다르다면 어떤 기준으로 나눴는지 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-eg-inbox.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.2,
+           "y": 9.4,
+           "w": 3.9,
+           "h": 40.6,
+           "pin": "right"
+          },
+          {
+           "n": 2,
+           "x": 4.95,
+           "y": 45.0,
+           "w": 17.9,
+           "h": 4.9
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "응대 메뉴",
+           "lines": [
+            "받은 문의, 티켓 관리, 고객 목록, 응대 성과로 구성하고 위험신호는 제외했음"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "지식 개선하기",
+           "lines": [
+            "지식관리 > 개선의 지식 개선하기와 같은 목록을 두 곳에서 보도록 했음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "in-ticket",
+     "tab": "AI 처리 내역",
+     "title": "AI 처리 내역",
+     "menuPath": "메뉴 없음",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-ticket.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 12.1,
+           "y": 11.9,
+           "w": 6.8,
+           "h": 4.3
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "AI 처리 내역",
+           "lines": [
+            "티켓을 관리하던 화면인데 메뉴에서 빠졌고, 주소를 직접 입력해야만 열림",
+            "폐지한 것인지, 메뉴 연결이 누락된 것인지 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-eg-ticket.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.2,
+           "y": 19.6,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "티켓 관리",
+           "lines": [
+            "응대 > 티켓 관리로 메뉴를 뒀음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "customer",
+   "title": "고객",
+   "icon": "user-plus",
+   "sheets": [
+    {
+     "id": "cu-list",
+     "tab": "고객 목록",
+     "title": "고객 목록",
+     "menuPath": "고객 > 고객 목록",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-cust.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 49.01,
+           "y": 1.6,
+           "w": 3.65,
+           "h": 2.9
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "고객",
+           "lines": [
+            "고객이 대메뉴로 나와 있고 하위 메뉴는 없음",
+            "개편안에서는 응대 아래에 뒀는데, 고객을 대메뉴로 분리한 이유 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-eg-customer.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.2,
+           "y": 30.2,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "고객 목록",
+           "lines": [
+            "대메뉴로 두지 않고 응대 > 고객 목록으로 넣었음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "knowledge",
+   "title": "지식",
+   "icon": "layout",
+   "sheets": [
+    {
+     "id": "kn-review",
+     "tab": "지식 개선",
+     "title": "지식 개선",
+     "menuPath": "지식 > 지식 개선",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-review.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 72.38,
+           "y": 13.54,
+           "w": 4.21,
+           "h": 4.83
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "지식 테스트",
+           "lines": [
+            "지식 테스트가 메뉴에 없고 지식 개선 화면 안의 버튼으로만 들어갈 수 있음",
+            "개편안에서는 메뉴로 뒀는데, 버튼으로 바꾼 이유 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-kn-test.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.2,
+           "y": 30.2,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "테스트",
+           "lines": [
+            "지식관리 > 테스트로 메뉴를 뒀음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "kn-action",
+     "tab": "지식 관리",
+     "title": "지식 관리",
+     "menuPath": "지식 > 지식 관리",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-action.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 4.64,
+           "y": 11.31,
+           "w": 11.67,
+           "h": 3.51
+          },
+          {
+           "n": 2,
+           "x": 4.64,
+           "y": 15.04,
+           "w": 11.67,
+           "h": 3.51
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "시나리오",
+           "lines": [
+            "개편안에 없던 메뉴가 추가됨",
+            "시나리오의 용도와 AI 행동과의 차이 문의"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "AI 행동",
+           "lines": [
+            {
+             "t": "챗봇, 답하는 방식은 설정에 있고 AI 행동만 지식에 있음 ",
+             "go": {
+              "sheet": "st-ai",
+              "state": "v2",
+              "label": "화면 보기"
+             }
+            },
+            "AI 설정을 지식과 설정으로 나눈 기준 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-ai-behavior.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 50.2,
+           "y": 1.8,
+           "w": 5.6,
+           "h": 5.2
+          },
+          {
+           "n": 2,
+           "x": 0.2,
+           "y": 19.6,
+           "w": 3.9,
+           "h": 9.8,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "팬톡AI",
+           "lines": [
+            "AI 관련 설정을 팬톡AI 대메뉴 하나로 모았음. 시나리오는 개편안에 없음"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "AI 행동",
+           "lines": [
+            "팬톡AI > AI 행동으로 넣었음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "title": "설정",
+   "icon": "grid",
+   "sheets": [
+    {
+     "id": "st-home",
+     "tab": "설정 홈",
+     "title": "설정 홈",
+     "menuPath": "설정",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-set.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 25.34,
+           "y": 45.88,
+           "w": 16.42,
+           "h": 4.39
+          },
+          {
+           "n": 2,
+           "x": 24.87,
+           "y": 57.2,
+           "w": 17.35,
+           "h": 15.4
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "게시물과 댓글 수집",
+           "lines": [
+            "소셜 채널의 게시물과 댓글을 가져오는 설정이 채널에 들어가 있음",
+            "개편안에서는 제외했는데, 유지한 이유 문의"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "대화 태그",
+           "lines": [
+            "고객 데이터에 고객 태그만 있고 대화 태그를 관리하는 메뉴가 없음",
+            "대화 태그를 어디에서 등록하고 수정하는지 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-st-ws.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 4.95,
+           "y": 27.0,
+           "w": 17.9,
+           "h": 4.9
+          },
+          {
+           "n": 2,
+           "x": 4.95,
+           "y": 73.6,
+           "w": 17.9,
+           "h": 4.9
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "채널",
+           "lines": [
+            "채널 메뉴만 두고 게시물과 댓글 수집(동기화 설정)은 제외했음"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "대화 태그",
+           "lines": [
+            "설정 > 워크스페이스 > 운영 관리에 대화 태그 메뉴를 뒀음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "st-ai",
+     "tab": "AI 응대 설정",
+     "title": "AI 응대 설정",
+     "menuPath": "설정 > AI 응대 설정",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-ai.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 0.21,
+           "y": 11.64,
+           "w": 3.75,
+           "h": 6.15,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "AI 응대 설정",
+           "lines": [
+            {
+             "t": "챗봇, 답하는 방식은 여기에 있고 AI 행동은 지식에 있음 ",
+             "go": {
+              "sheet": "kn-action",
+              "state": "v2",
+              "label": "화면 보기"
+             }
+            },
+            "AI 설정을 한곳에 모으지 않고 설정과 지식으로 나눈 기준 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-ai-reply.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 50.2,
+           "y": 1.8,
+           "w": 5.6,
+           "h": 5.2
+          },
+          {
+           "n": 2,
+           "x": 0.2,
+           "y": 9.4,
+           "w": 3.9,
+           "h": 19.9,
+           "pin": "right"
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "팬톡AI",
+           "lines": [
+            "AI 관련 설정을 팬톡AI 대메뉴 하나로 모았음"
+           ]
+          },
+          {
+           "n": 2,
+           "title": "응대 설정, AI 행동",
+           "lines": [
+            "챗봇, 답하는 방식, 상담원 연결은 응대 설정에 넣고 행동 목록, 응대 절차는 AI 행동에 넣었음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
+    },
+    {
+     "id": "st-proc",
+     "tab": "응대 절차",
+     "title": "응대 절차",
+     "menuPath": "메뉴 없음",
+     "devices": {
+      "pc": {
+       "states": [
+        {
+         "id": "v2",
+         "label": "v2",
+         "image": "assets/v2-proc.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 25.2,
+           "y": 24.2,
+           "w": 6.6,
+           "h": 4.2
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "응대 절차",
+           "lines": [
+            "메뉴에서 빠졌고, 주소를 직접 입력해야만 열림",
+            "폐지한 것인지, 메뉴 연결이 누락된 것인지 문의"
+           ]
+          }
+         ]
+        },
+        {
+         "id": "plan",
+         "label": "개편안",
+         "image": "assets/plan-ai-behavior.webp",
+         "marks": [
+          {
+           "n": 1,
+           "x": 4.95,
+           "y": 29.8,
+           "w": 17.9,
+           "h": 4.9
+          }
+         ],
+         "annotations": [
+          {
+           "n": 1,
+           "title": "응대 절차",
+           "lines": [
+            "팬톡AI > AI 행동 > 응대 절차로 메뉴를 뒀음"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "mobile": null
+     },
+     "blocks": {
+      "questions": []
+     }
     }
    ]
   }
