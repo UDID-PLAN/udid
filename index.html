@@ -23,7 +23,7 @@
       - 화면정의서의 강조색은 blue(link) 계열 하나다: 번호 핀, 현재 위치(1차·2차 탭), 펼친 하단 칸, 흐름의 현재 단계. 넓은 면은 link-tint까지만 쓴다.
       - 텍스트는 ink 또는 body만 쓴다. (옅은 회색 mute는 흰 배경 대비가 3.2:1이라 AA 4.5:1 미달 → 텍스트에 쓰지 않는다)
       - faint는 비활성(disabled) 표시에만 쓴다.
-      - 태그: soft 배경 + 진한 글자색. red는 태그에서 soft 톤 없이 흰 배경 + error 테두리·글자(--error-soft는 디스크립션 공통 확인 행 배경 전용).
+      - 태그: soft 배경 + 진한 글자색. red는 태그에서 soft 톤 없이 흰 배경 + error 테두리·글자(--error-soft는 디스크립션 공통 확인 행·확인요청사항 제목 배경 전용).
       - 진행상태: 대기 = 회색 테두리 / 진행 = blue / 보류 = amber / 완료 = ink 채움
       - 상태 의미: blue = 정상·진행 / amber = 주의 / red = 오류·확인 필요 / violet·cyan = 구분용 분류
       - 그라데이션, pink·magenta 계열은 쓰지 않는다. (홍보 페이지용)
@@ -458,6 +458,10 @@ body.spec > nav.tabs > .tab .tag { margin-left: var(--sp-1); }
 /* 화면 설명 — 번호 · 제목 · 설명 */
 .side { min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: var(--bw) solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
 .side-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-bottom: var(--bw) solid var(--hairline); background: var(--surface); color: var(--ink); font-size: var(--fs-md); line-height: var(--lh-md); font-weight: var(--fw-bold); }
+/* 확인요청사항 — state.request가 true인 상태에서만 제목 칸을 연한 빨강으로 바꾼다 */
+.side-head .t-req, .side:has(.annos.req.on) .side-head .t-desc { display: none; }
+.side:has(.annos.req.on) .side-head { background: var(--error-soft); color: var(--error); }
+.side:has(.annos.req.on) .side-head .t-req { display: inline; }
 .side-scroll { flex: 1; min-height: 0; overflow: auto; }
 .side-note { padding: var(--sp-3) var(--sp-4); border-bottom: var(--bw) solid var(--hairline); background: var(--canvas); color: var(--body); }
 .annos { display: none; list-style: none; margin: 0; padding: 0; }
@@ -687,7 +691,7 @@ a.link-btn { text-decoration: none; color: inherit; }
 * (사진) 그때 회의때 제안드린 레퍼런스는 이런 구성이긴 했습니다. 고도몰의 경우 하단 고정 배너로 기본세팅용 체크리스트를 제공하고 있고, 클릭하면 바로 해당 세팅 화면으로 이동합니다. 이런 형식으로 제안드려도 괜찮을까요?
 * 뭐가 됐든 네가 생각했을 때 사람들이 여기 딱 접속했을 때 가장 편하게 이해하고 쓰기 위한 방법을 제안해 봐 내 생각에는 채널톡의 메뉴 구조를 잘 참조하는 게 좋을 것 같아. 어차피 그거 썼던 사람들이 넘어와야 되니까.</div></details></td>
   <td class="nowrap"><a href="https://flow.team/l/cbcBK" target="_blank" rel="noopener noreferrer">플로우</a></td>
-  <td><div class="vbtns"><a class="btn primary" href="requests/fantalk-menu-restructure/v1.1/fantalk-menu-restructure_v1.1.html" target="_blank" rel="noopener noreferrer" title="2026-12-29 · v2 화면별 확인사항 13건과 해당 구역의 개편안(v1.0) 화면 비교">v1.1</a><a class="btn" href="requests/fantalk-menu-restructure/v1.0/fantalk-menu-restructure_v1.0.html" target="_blank" rel="noopener noreferrer" title="2026-12-11 · 팬톡 메뉴 구조(응대·지식관리·팬톡AI·설정)와 온보딩 체크리스트 개편안 최초 작성. 개편 메뉴별 현행 메뉴 표, 화면별 메뉴 위치 정리">v1.0</a></div></td>
+  <td><div class="vbtns"><a class="btn primary" href="requests/fantalk-menu-restructure/v1.1/fantalk-menu-restructure_v1.1.html" target="_blank" rel="noopener noreferrer" title="2026-12-29 · v2 화면별 확인요청사항과 해당 구역의 개편안(v1.0) 화면 비교, 상단 메뉴 UI 수정 요청">v1.1</a><a class="btn" href="requests/fantalk-menu-restructure/v1.0/fantalk-menu-restructure_v1.0.html" target="_blank" rel="noopener noreferrer" title="2026-12-11 · 팬톡 메뉴 구조(응대·지식관리·팬톡AI·설정)와 온보딩 체크리스트 개편안 최초 작성. 개편 메뉴별 현행 메뉴 표, 화면별 메뉴 위치 정리">v1.0</a></div></td>
   <td><ul class="reflist"><li><a href="https://v2.fantalk.im/user/dashboard" target="_blank" rel="noopener noreferrer">팬톡 v2 개편 화면</a></li></ul></td>
   <td><div class="vbtns vbtns-extract"><a class="btn" href="requests/fantalk-menu-restructure/v1.1/fantalk-menu-restructure_v1.1.html" download="fantalk-menu-restructure_v1.1.html" data-extract title="v1.1 기획서를 HTML 파일로 내려받습니다 (스타일·이미지 내장)">기획 추출</a><details class="more"><summary class="btn">과거 버전</summary><ul class="more-list"><li><a href="requests/fantalk-menu-restructure/v1.0/fantalk-menu-restructure_v1.0.html" download="fantalk-menu-restructure_v1.0.html" data-extract>v1.0</a></li></ul></details></div></td></tr>
 <tr data-status="대기" data-project="팬톡" data-q="2 팬톡 상담 답변 반영 관련 지식db 개선사항 정리 * 오늘부터 팬톡에 붙어서 수정사항 불편사항 조사해줘

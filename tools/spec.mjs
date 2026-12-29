@@ -11,6 +11,7 @@
 //                                        blocks: { policy[], policyHtml, flow, questions[] } }   // 비어 있으면 해당 탭은 비활성
 //   state                            : { id, label, image, group?, marks[{n,x,y,w,h,opens?}], annotations?[], overlays?[{id,label,image,box:{x,y,w}}] }
 //                                      group = 같은 값끼리 상태 칩 하나(드롭다운)로 묶임 / annotations = 이 상태에서만 보이는 설명
+//                                      request = true면 이 상태에서 설명 패널 제목을 "확인요청사항"(연한 빨강)으로 표시. annotations가 있는 상태에만 적용
 //                                      html = image 대신 화면 영역에 넣는 HTML 파일(버전 폴더 기준 경로, 글·표 중심 화면). css? = 그 HTML에만 쓰는 CSS 파일(문자열|배열).
 //                                             내용은 shadow DOM에 격리되어 이 문서의 스타일과 서로 섞이지 않는다. 마크는 파일 안에 class="mark in" data-n="N" + <span class="n">N</span>로 적는다
 //                                      overlays = 상태 전환 없이 화면 위에 띄우는 팝업(box는 캔버스 대비 %)
@@ -160,7 +161,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
     const firstState = devs[d0]?.states?.[0]?.id;
     const ownLists = keys.filter((k) => devs[k]).flatMap((k) => devs[k].states).filter((s, i, a) => s.annotations && a.findIndex((x) => x.id === s.id) === i);
     const annos = `<ol class="annos${ownLists.some((s) => s.id === firstState) ? '' : ' on'}" data-for="*">${(sh.annotations || []).map(annoLi).join('')}</ol>`
-      + ownLists.map((s) => `<ol class="annos${s.id === firstState ? ' on' : ''}" data-for="${esc(s.id)}">${s.annotations.map(annoLi).join('')}</ol>`).join('');
+      + ownLists.map((s) => `<ol class="annos${s.request ? ' req' : ''}${s.id === firstState ? ' on' : ''}" data-for="${esc(s.id)}">${s.annotations.map(annoLi).join('')}</ol>`).join('');
     const b = sh.blocks || {};
     const policyFile = b.policyHtml ?? ch.policyHtml;
     const policyBody = policyFile ? (() => { const f = path.resolve(dir, policyFile); if (!fs.existsSync(f)) fail(`정책 본문 파일이 없습니다: ${policyFile}`); const h = fs.readFileSync(f, 'utf8'); if (/<table(?![^>]*class="[^"]*ptable)/.test(h)) fail(`${sh.id}: 정책 탭의 표는 .plist 또는 .ptable만 씁니다: ${policyFile}`); return h; })() : (b.policy && b.policy.length ? list(b.policy) : '');
@@ -200,7 +201,7 @@ export function renderSpec(spec, { dir, fail, warn }) {
     return `<section class="spec-sheet${first ? ' on' : ''}" data-sheet="${esc(sh.id)}">
 <div class="stage-row"><div class="stage-head"><div class="stage-caption"><h2>${esc(sh.title)}</h2>${kindTag}<span class="stage-info">${info}</span></div>${tools.replace(/<\/div>$/, `<div class="stage-zoom">${zoom}</div></div>`)}</div></div>
 <div class="spec-body"><div class="stage"><div class="viewport">${views}</div></div>
-<aside class="side" aria-label="화면 설명"><div class="side-head"><span>화면 설명</span></div><div class="side-scroll">${intro}${annos}</div></aside></div>
+<aside class="side" aria-label="화면 설명"><div class="side-head"><span class="t-desc">화면 설명</span>${ownLists.some((s) => s.request) ? '<span class="t-req">확인요청사항</span>' : ''}</div><div class="side-scroll">${intro}${annos}</div></aside></div>
 ${drawers}${bar}</section>`;
   };
 
