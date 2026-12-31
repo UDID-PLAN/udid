@@ -160,18 +160,18 @@ def F(label, sheet, state, n): return dict(label=label, sheet=sheet, state=state
 # 사용자 흐름은 업무별 묶음이며 모든 화면에 같은 목록을 넣는다(다른 탭으로 이동해도 흐름이 유지된다). label은 문서 전체에서 중복 없이 쓴다
 FLOW = [
  dict(name='서명·서류확인', steps=[F('계약서를 자동 발송하고 판매자 서명을 기다림','sl-list','sign',3),F('서명이 끝나면 AI가 서류 검사, 통과하면 업종심사로 자동 이동','sd-doc','doc-auto',1),F('AI가 판단하지 못한 서류는 담당자가 원본과 비교','sd-doc','d-doc',4),F('문제가 없으면 직접확인 후 검토완료','sd-doc','d-doc',5)]),
- dict(name='서류 재요청', steps=[F('다시 받을 서류와 사유를 선택해 요청','sd-doc','request',3),F('판매자가 알림톡·이메일로 안내를 받음','sf-send','talk',2),F('판매자가 서류를 다시 제출','sf-submit','one',2),F('AI가 다시 검사하고 담당자가 새 파일 확인','sd-doc','d-doc',3)]),
+ dict(name='서류 재요청', steps=[F('다시 받을 서류와 사유를 선택해 요청','sd-doc','request',3),F('판매자가 알림톡·이메일로 안내를 받음','sf-submit','talk',2),F('판매자가 서류를 다시 제출','sf-submit','one',2),F('AI가 다시 검사하고 담당자가 새 파일 확인','sd-doc','d-doc',3)]),
  dict(name='메일·우편 서류 접수', steps=[F('메일로 온 서류는 판매자를 자동으로 찾아 지정','sl-list','doc',1),F('찾지 못한 서류는 담당자가 판매자 지정','sl-assign','assign',4),F('지정한 서류를 저장하면 AI 서류 검사 시작','sl-assign','assign',6),F('우편 서류는 담당자가 스캔해 등록','sl-register','reg',5)]),
  dict(name='업종심사', steps=[F('AI가 업종을 자동으로 조사','sd-biz','biz-auto',1),F('문제가 없는 판매자는 목록에서 선택승인','sl-list','biz',1),F('확인이 필요한 판매자는 담당자가 통화','sd-biz','d-biz',1),F('보증보험이 필요하면 금액과 기간을 정해 신청','sd-biz','biz-ins',3),F('이용할 수 없는 업종이면 거절','sd-biz','reject',3)]),
  dict(name='업종증빙 요청', steps=[F('업종을 확인할 자료를 선택해 요청','sd-biz','biz-ev',3),F('판매자가 사진이나 판매 페이지 주소를 제출','sf-submit','one',1),F('제출한 자료를 확인하고 거절, 보증보험 신청, 승인 중 처리','sd-biz','d-biz',3)]),
  dict(name='보증보험 가입', steps=[F('신청하면 판매자에게 동의 안내를 자동 발송','sd-ins','d-ins',2),F('판매자가 SGI에서 동의한 뒤 동의완료를 누름','sf-agree','agr',3),F('시스템이 SGI에 신청서를 보내고 가입 여부 조회','sd-ins','ins-sgi',1),F('가입이 확인되면 증권등록대기로 자동 변경','sd-ins','ins-cert',2),F('증권등록처리하면 심사완료, 정산가능','sd-ins','cert-al',2),F('SGI가 거절하거나 판매자가 포기하면 거절','sd-ins','ins-rej',2)]),
  dict(name='이용 중 증액·갱신', steps=[F('기준초과·한도초과·만료예정·기간만료 판매자 확인','sd-ins','ins-need',1),F('필요하면 다시 신청하고 동의 안내부터 진행','sd-ins','insreq',3),F('갱신하지 않으면 미갱신 처리','sd-ins','norenew',2),F('정산을 막아야 하면 정산 변경','sd-pay','settle',4)]),
- dict(name='결제취소 매칭', steps=[F('판매자가 페이앱에서 취소 요청','cl-req','creq',6),F('입금이 들어오면 자동 매칭, 정하지 못하면 매칭대기','cl-dep','cdep',6),F('담당자가 후보를 선택해 매칭확정','cd-dep','cd-match',6)]),
- dict(name='페이앱으로 보내기', steps=[F('매칭이 맞는지 일치항목 확인','cd-pay','cp-send',2),F('전송대기를 선택해 한 번에 보냄','cl-req','creq',5),F('페이앱에서 승인하면 취소완료','cd-pay','cp-appr',1),F('보내지 못한 건은 다시 보내기 또는 환급등록','cd-pay','cp-fail',2)]),
- dict(name='결제취소 판매자 확인', steps=[F('같은 금액 취소요청이 여러 건이면 판매자에게 알림톡 발송','sf-pick','ptalk',1),F('판매자가 취소할 결제 선택','sf-pick','pick',2),F('24시간 동안 답이 없으면 담당자가 처리','cd-pay','cp-ask',1)]),
- dict(name='부족입금', steps=[F('부족금액을 판매자에게 자동 안내','sf-pick','short',1),F('추가 입금이 들어오면 담당자가 매칭 처리','cd-pay','cp-short',3)]),
- dict(name='환급', steps=[F('초과입금은 취소완료 후 자동 등록','cl-ref','cref',5),F('그 외 환급은 담당자가 환급등록','cd-dep','refreg',5),F('지출결의서 출력','cl-ref','refslip',4),F('송금 후 선택환급완료','cl-ref','cref',3)]),
- dict(name='취소요청도 환급도 없는 입금', steps=[F('입금정보에서 수기처리 선택','cd-dep','cd-match',3),F('사유 입력 후 종료','cd-dep','manual',2)])]
+ dict(name='결제취소 매칭', steps=[F('판매자가 페이앱에서 취소 요청','cl-req','creq',6),F('입금이 들어오면 자동 매칭, 정하지 못하면 매칭대기','cl-dep','cdep',6),F('담당자가 후보를 선택하거나 검색해 매칭확정','cd-dep','cd-match',7)]),
+ dict(name='취소승인 요청', steps=[F('매칭이 맞는지 일치항목 확인','cd-pay','cp-send',2),F('전송대기를 선택해 페이앱에 취소승인 요청','cl-req','creq',5),F('페이앱에서 승인하면 취소완료','cd-pay','cp-appr',1),F('전달되지 않은 건은 취소승인 재요청 또는 환급등록','cd-pay','cp-fail',2)]),
+ dict(name='결제취소 판매자 확인', steps=[F('같은 금액 취소요청이 여러 건이면 판매자에게 알림톡 자동 발송','sf-pick','ptalk',1),F('판매자가 취소할 결제 선택','sf-pick','pick',2),F('24시간 동안 답이 없으면 담당자가 처리','cd-pay','cp-ask',1)]),
+ dict(name='부족입금', steps=[F('부족금액을 판매자에게 자동 안내','sf-short','short',1),F('추가 입금이 들어오면 담당자가 매칭 처리','cd-pay','cp-short',3)]),
+ dict(name='환급', steps=[F('초과입금은 취소완료 후 자동 등록','cl-ref','cref',5),F('그 외 환급은 담당자가 환급등록','cd-dep','refreg',6),F('지출결의서 출력','cl-ref','refslip',4),F('송금 후 선택환급완료','cl-ref','cref',3)]),
+ dict(name='취소요청도 환급도 없는 입금', steps=[F('입금정보에서 환급없이 종료 선택','cd-dep','cd-match',3),F('사유 입력 후 종료','cd-dep','manual',2)])]
 # 팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목
 # 페이앱에 요청할 것. 근거는 팬톡 PDF 13쪽 '남은 과제' 표에서 '기다리는 답'이 페이앱인 행
 def PQ(*ks): return [dict(k='페이앱 개발 확인 (팬톡자료)', v=['**요청:** ' + PR[k][0], '**쓰는 곳:** ' + PR[k][1], f'**근거:** 판매자 업무 기획 점검 13쪽 남은 과제 표, {PR[k][2]} 행']) for k in ks]
@@ -202,7 +202,7 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
   A(8,'판매자미확인','판매자를 자동으로 찾지 못한 서류 건수. 전체, 서류확인 탭에 표시, 0건이면 숨김',go('버튼 - 판매자 지정:','sl-assign')),
   A(9,'목록 개수, 정렬','10 / 30 / 50 / 100개 보기, 기본 50개','정렬: 가입일 최신순. 가입일, 30일 매출은 컬럼명 클릭 시 변경'),
   CS(10,'버튼 - 컬럼 설정',[('기본 컬럼',None),('전체 컬럼 적용','colall')],go('표시할 컬럼과 순서 변경','sl-list','col')),
-  A(11,'판매자정보, 사업자정보',go('판매자명 클릭 시 판매자 상세 열림','sd-info'),'판매자정보: 판매자명, 아이디, 전화번호, 이메일','사업자정보: 상호명, 대표자명, 사업자등록번호, 주소','길면 말줄임, 마우스 올리면 전체 표시. 가림 처리는 유지'),
+  A(11,'판매자정보, 사업자정보',go('판매자명 클릭 시 판매자 상세 열림','sd-info'),'판매자정보: 판매자명, 아이디, 전화번호, 이메일','사업자정보: 회사명, 대표자명, 사업자등록번호, 주소','길면 말줄임, 마우스 올리면 전체 표시. 가림 처리는 유지'),
   A(12,'처리상태','아랫줄 사유는 시스템 자동 표시. 할 일 없으면 하이픈(-)'),
   A(13,'정산여부','정산불가는 아랫줄에 사유 표시. 심사 전이면 심사미완료'),
   A(14,'보증보험상태','상태, 보증금액, 만료일 세 줄 표시. 없는 값은 생략','보증보험이 필요 없으면 하이픈(-)'),
@@ -258,7 +258,7 @@ sh_list = sheet('sl-list','목록','판매자 목록','판매자통합관리','g
 for x in sh_list['devices']['pc']['states']: x['fit'] = LW; P[x['id']] = P[x['id']].replace('<div class="app">', '<div class="app ls">')
 # ═════════ 서류 수동등록 / 판매자 지정 (서로 다른 팝업)
 CAND = [('판매자V','판매자V 상사 · 윤*아','123-45-67819','010-****-0019','서명대기'),('판매자W','판매자W 상사 · 문*호','123-45-67821','010-****-0021','서명대기'),('판매자X','판매자X 상사 · 안*정','123-45-67822','010-****-0022','서명대기'),('판매자A','판매자A 상사 · 홍*동','123-45-67801','010-****-0001','서류확인'),('판매자E','판매자E 상사 · 최*진','123-45-67805','010-****-0005','서류확인'),('판매자D','판매자D 상사 · 박*민','123-45-67804','010-****-0004','심사완료'),('판매자Q','판매자Q 상사 · 한*솔','123-45-67815','010-****-0015','심사완료')]
-SH = ['','판매자명','상호명 · 대표자명','사업자등록번호','전화번호','진행단계']
+SH = ['','판매자명','회사명 · 대표자명','사업자등록번호','전화번호','진행단계']
 def search(q, total, on, n=None, ns=None, h=212, rows=None):
     s = f'<div class="g" style="width:100%"><span class="inp {"f" if q else "ph"}" style="flex:1">{q or "판매자명, 아이디, 전화번호, 사업자등록번호"}</span><span class="btn p">검색</span></div>'
     t = f'<div class="sub" style="margin:10px 0 6px">검색 결과 {total}명</div><div class="scr" style="margin:0;height:{h}px;flex:none">' + tb(SH, [(f'<span class="rd{" y" if i==on else ""}"></span>',)+x for i, x in enumerate(rows or CAND)], on=on) + '</div>'
@@ -278,20 +278,20 @@ def plain(over, h):
 rj = lambda items, n, t: M(n[0], '<div class="lb">사유</div>' + opt(items, [len(items)-1])) + M(n[1], f'<span class="inp f" style="width:100%">{t}</span><div class="sub" style="text-align:right;margin-top:4px">{len(t)} / 100</div>')
 def asgdone():
     rows = [('판매자K 상사',c('지정','k'),'판매자K','담당자B','2026-12-27 16:40'),('판매자C 상사',c('지정','k'),'판매자C','시스템','2026-12-26 11:20'),('샘플몰 상사',c('반려','x'),'가입하지 않은 판매자','담당자B','2026-12-24 17:05'),('판매자D 상사',c('반려','x'),'기타: 우편으로 접수함','담당자A','2026-12-23 10:11')]
-    left = '<div class="seg2"><span>미확인 3</span><span class="on">처리완료</span></div>' + M(1, '<div class="scr" style="margin:0;height:470px">' + tb(['상호명','처리결과','판매자 / 사유','처리자','처리일시'], rows, on=2) + '</div>')
-    right = M(2, '<div class="sh"><b>서류 정보</b><span class="sp"></span><span class="btn">원본 보기</span></div>' + kv(('상호명','샘플몰 상사'),('대표자명','강서우'),('사업자등록번호','123-45-67899'),('전화번호','010-0000-0099'),('접수 경로','메일'),('접수일시','2026-12-24 09:30'),one=True))
+    left = '<div class="seg2"><span>미확인 3</span><span class="on">처리완료</span></div>' + M(1, '<div class="scr" style="margin:0;height:470px">' + tb(['회사명','처리결과','판매자 / 사유','처리자','처리일시'], rows, on=2) + '</div>')
+    right = M(2, '<div class="sh"><b>서류 정보</b><span class="sp"></span><span class="btn">원본 보기</span></div>' + kv(('회사명','샘플몰 상사'),('대표자명','강서우'),('사업자등록번호','123-45-67899'),('전화번호','010-0000-0099'),('접수 경로','메일'),('접수일시','2026-12-24 09:30'),one=True))
     return lst('서류확인', KEYS['서류확인'], note=True, over=pop('판매자 지정', f'<div style="display:grid;grid-template-columns:680px 1fr;gap:24px"><div>{left}</div><div>{right}</div></div>', '<span class="sp"></span>' + b('닫기'), BIG))
 def assign(done, over='', fin=False):
     pend = [('판매자V 상사',c('판매자V','k') if done else '-','메일','2026-12-28 08:51'),('판매자E 상사','-','유캔싸인','2026-12-27 19:12'),('샘플 상사','-','메일','2026-12-27 14:30')]
     cur = 1 if done else 0
-    left = M(1, '<div class="seg2"><span class="on">미확인 3</span><span>처리완료</span></div><div class="scr" style="margin:0;height:470px">' + tb(['상호명','지정할 판매자','접수 경로','접수일시'], pend, on=cur) + '</div>')
-    doc = (('상호명','판매자E 상사'),('대표자명','최서진'),('사업자등록번호','123-45-67805'),('전화번호','010-0000-0005')) if done else (('상호명','판매자V 상사'),('대표자명','윤서아'),('사업자등록번호','123-45-67819'),('전화번호','010-0000-0033'))
+    left = M(1, '<div class="seg2"><span class="on">미확인 3</span><span>처리완료</span></div><div class="scr" style="margin:0;height:470px">' + tb(['회사명','지정할 판매자','접수 경로','접수일시'], pend, on=cur) + '</div>')
+    doc = (('회사명','판매자E 상사'),('대표자명','최서진'),('사업자등록번호','123-45-67805'),('전화번호','010-0000-0005')) if done else (('회사명','판매자V 상사'),('대표자명','윤서아'),('사업자등록번호','123-45-67819'),('전화번호','010-0000-0033'))
     right = M(2, '<div class="sh"><b>서류 정보</b><span class="sp"></span><span class="btn">원본 보기</span>' + b('반려','',5) + '</div>' + kv(*doc)) + f'<div><div class="lb">판매자</div>{search("판매자E", "1", None, 3, 4, 236, CAND[4:5]) if done else search("판매자V", "1", 0, 3, 4, 236, CAND[:1])}</div>'
     ft = f'<span class="sub">지정 {1 if done else 0}건</span><span class="sp"></span>' + b('닫기') + b('저장','p' if done else 'off',6)
     return lst('서류확인', KEYS['서류확인'], note=True, over=plain(over, pop('판매자 지정', f'<div style="display:grid;grid-template-columns:484px 1fr;gap:24px"><div>{left}</div><div style="display:grid;gap:16px;align-content:start">{right}</div></div>', ft, BIG)) + over)
 AN = lambda: [A(1,'미확인 서류','유캔싸인, 메일로 접수됐으나 판매자를 찾지 못한 서류. 클릭 시 오른쪽에 정보 표시','처리완료: 지정, 반려한 서류와 처리자, 처리일시, 사유'),
   A(2,'서류 정보','AI가 읽은 값. 원본 보기 클릭 시 새 창'),
-  A(3,'판매자 검색','서류의 상호명으로 자동 검색됨. 다시 검색 가능'),
+  A(3,'판매자 검색','서류의 회사명으로 자동 검색됨. 다시 검색 가능'),
   CS(4,'검색 결과',[('지정 전',None),('1건 지정 후','assign2')],'선택 시 왼쪽 목록에 바로 표시. 저장 전까지 변경 가능','모달을 닫지 않고 다음 서류 이어서 지정'),
   A(5,'버튼 - 반려',go('맞는 판매자가 없는 서류 종료','sl-assign','asgrej')),
   A(6,'버튼 - 저장','지정한 서류 일괄 저장. 모달 유지, 저장한 서류는 처리완료로 이동','저장 시 서류확인으로 이동, AI 서류 검사 시작')]
@@ -309,13 +309,13 @@ okt = lambda ok, why='': '<span class="g" style="gap:6px">' + c(ok, 'k' if ok==O
 def info(k):
     r = D[k]; fin = r['ok']==OK
     return sec('판매자 정보','',kv(('판매자명',r['n']),('아이디',r['id']),('전화번호',r['ftel']),('이메일',r['fem']),('가입일',r['joined']),('최근 접속일시','2026-12-28 09:14'),k3=True),1) \
-     + sec('사업자 정보','',kv(('상호명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no']),('사업자 구분','사업자(개인)'),('업태/업종','도소매/의류'),('대표자 연락처',r['ftel']),('홈페이지','sample.com'),('주소',r['addr']+' 100'),k3=True),2) \
+     + sec('사업자 정보','',kv(('회사명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no']),('사업자 구분','사업자(개인)'),('업태/업종','도소매/의류'),('대표자 연락처',r['ftel']),('홈페이지','sample.com'),('주소',r['addr']+' 100'),k3=True),2) \
      + sec('결제 정보','<span class="btn">결제·정산 보기</span>',kv(('30일 매출',r['sale']),('건당 최대 결제','220,000원' if r['sale'] else ''),('결제 사용','사용'),k3=True),3) \
      + sec('정산 정보','',kv(('정산여부',okt(r['ok'],r['okwhy'])),('정산일','D+5'),('정산 은행',f'샘플은행 {r["acct"]}'),k3=True),4)
 d_info = sheet('sd-info','기본정보','기본정보','판매자통합관리 > 판매자 > 기본정보','user-plus',[SCR('d-info','기본', det('B','기본정보',info('B'),m={'sum':5,'nav':6}),
   A(1,'판매자 정보','가입할 때 입력한 정보. 상세에서는 가림 없이 표시'),A(2,'사업자 정보','사업자 구분: 사업자(법인) / 사업자(개인) / 개인판매자','개인판매자는 사업자등록번호 하이픈(-)'),
   A(3,'결제 정보',go('주요 값만 표시. 버튼 - 결제·정산 보기: 결제·정산 탭으로 이동','sd-pay')),A(4,'정산 정보','정산불가면 사유 함께 표시'),
-  A(5,'현재 상태','모든 탭에서 같은 위치에 고정. 사유가 길면 말줄임, 마우스 올리면 전체 표시'),A(6,'이전 / 다음','목록의 검색 결과 순서대로 이동'))], policyHtml='notes/policy-detail.html', questions=[Q('판매자명, 상호명','ERP에는 상호 하나만 있음. 페이앱이 **두 값을 따로 주는지** 확인 필요')])
+  A(5,'현재 상태','모든 탭에서 같은 위치에 고정. 사유가 길면 말줄임, 마우스 올리면 전체 표시'),A(6,'이전 / 다음','목록의 검색 결과 순서대로 이동'))], policyHtml='notes/policy-detail.html', questions=[Q('판매자명, 회사명','ERP에는 상호 하나만 있음. 페이앱이 **두 값을 따로 주는지** 확인 필요')])
 # 계약·서류: 왼쪽 원본, 오른쪽 발송이력 → 제출서류 → 대조 결과, 처리 버튼은 하단에 모은다
 HS = ['방법','받는 곳','결과','처리자','발송일시']; HF = ['서류','제출 횟수','접수 경로','검사결과','접수일시']; HC = ['항목','계약서','첨부 서류','가입 정보','결과','확인']
 DA = ['계약서 재발송','서류 재요청','서류 수동등록','검토완료']; G = c('일치','k')
@@ -327,7 +327,7 @@ def docs(k, send, files, on, pp, cmp, act, m=None, over=''):
     right = sec('계약서 발송이력','',box(HS, send),m.get('send')) + sec('제출서류','',box(HF, files, on=on),m.get('file')) + sec('대조 결과','',box(HC, cmp),m.get('cmp'))
     return det(k, '계약·서류', f'<div class="l">{left}</div><div class="r2">{right}</div>', over, m, acts(DA, act), 'dd')
 def cmps(k, bad=None, why='', a=None, done=False):
-    r = D[k]; vals = [('은행','샘플은행'),('계좌번호',r['acct']),('예금주',r['n']),('상호명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no'])]
+    r = D[k]; vals = [('은행','샘플은행'),('계좌번호',r['acct']),('예금주',r['n']),('회사명',r['n']+' 상사'),('대표자명',r['frep']),('사업자등록번호',r['no'])]
     return [(t, v, (a or '') if t==bad else v, v, (c('확인완료','k') if done else c(why,'o')) if t==bad else G, f'<span class="btn sm">{"확인취소" if done else "직접확인"}</span>' if t==bad else '') for t, v in sorted(vals, key=lambda x: x[0]!=bad)]
 sd = lambda k, res='서명완료', when='2026-12-18 14:02': [('이메일',D[k]['fem'],res,'시스템',when)]
 fs = lambda st, when='2026-12-23 10:20', no='1회': [(t,no,'유캔싸인',x,when) for t, x in zip(('계약서','사업자등록증','신분증','통장 사본'), st)]
@@ -366,7 +366,7 @@ d_doc = sheet('sd-doc','계약·서류','계약·서류','판매자통합관리 
   A(4,'버튼 - 재발송','회신대기(서명대기)로 변경. 이전 계약서는 이력에 보관'), modal=True),
  SCR('request','서류 재요청', docA(None, P_req),
   A(1,'다시 받을 서류','1개 이상 선택, 파일별 사유 선택. AI가 찾은 사유가 기본값','기타(직접 입력): 1~100자. 판매자에게 그대로 표시됨'),
-  A(2,'보내는 방법',go('알림톡, 이메일로 서류 제출 링크 발송','sf-send')),
+  A(2,'보내는 방법',go('알림톡, 이메일로 서류 제출 링크 발송','sf-submit')),
   A(3,'버튼 - 요청','회신대기(서류재요청)로 변경'), modal=True)],
  policyHtml='notes/policy-doc.html',
  questions=[*PQ('mail'),Q('서명 재촉','재촉 주기, 횟수는 설정 화면 기획 시 결정')])
@@ -393,7 +393,7 @@ d_biz = sheet('sd-biz','업종심사','업종심사','판매자통합관리 > �
   A(4,'처리 버튼','버튼 - 재심사: 거절한 판매자만 활성',go('버튼 - 거절: 심사완료, 정산불가로 변경','sd-biz','reject'),go('버튼 - 업종증빙 요청: 업종 확인 자료 요청','sd-biz','biz-ev'),go('버튼 - 보증보험 신청: 보증보험 필요 여부는 담당자가 결정','sd-biz','biz-ins'),'버튼 - 승인: 심사완료, 정산가능으로 변경')),
  SCR('biz-evd','제출 후', biz('F',BA[1:],AF,SR,m={'ai':1,'src':2,'ev':3,'act':4},ev=[('판매 페이지 주소','https://sample-shop.example/store',1,'2026-12-28 11:20'),('매장 사진','매장사진_1.jpg',1,'2026-12-28 11:20')]), of='d-biz'),
  SCR('biz-wait','업종심사·회신대기', biz('I',BA[1:],AF[:4]+(c(RV,'o'),'2026-12-27 14:10','홈페이지에 등록된 상품이 없어 판매 업종을 확인하지 못했습니다.'),SR[1:],m={'ev':1,'act':2},ev=[('매장 사진','요청함',0,''),('판매 페이지 주소','요청함',0,'')]),
-  A(1,'업종증빙 자료',go('요청한 자료 표시. 제출 시 파일, 주소로 바뀌고 검토필요(업종확인)로 변경','sf-submit')),
+  A(1,'업종증빙 자료',go('요청한 자료 표시. 제출 시 파일, 주소로 바뀌고 검토필요(업종확인)로 변경','sf-submit','one')),
   A(2,'처리 버튼','자료 제출 전에도 거절, 보증보험 신청, 승인 가능')),
  SCR('biz-ok','업종심사·승인대기', biz('C',BA[1:],AC,SR,m={'ai':1,'act':2}),
   A(1,'AI 업종조사','AI가 문제를 찾지 못함'),A(2,'처리 버튼','승인 클릭 시 완료. 목록의 선택승인과 같음','AI 판단과 다르면 거절 또는 보증보험 신청')),
@@ -404,7 +404,7 @@ d_biz = sheet('sd-biz','업종심사','업종심사','판매자통합관리 > �
  SCR('reject','심사 거절', biz('F',BA[1:],AF,SR,over=pop('심사 거절', rj(RJ,(1,2),'운영 중단 예정'), b('취소') + b('거절','p',3))),
   A(1,'사유','1개 선택, 필수'),A(2,'기타 직접 입력','기타 선택 시 표시. 1~100자, 필수'),A(3,'버튼 - 거절','심사완료, 정산불가(심사거절)로 변경. 판매자에게 사유 발송 안 함'), modal=True),
  SCR('biz-ev','업종증빙 요청', biz('F',BA[1:],AF,SR,over=pop('업종증빙 요청', M(1, '<div class="lb">요청할 자료</div>' + opt(['명함','매장 사진','판매 페이지 주소 (홈페이지, 블로그, SNS)','기타(직접 입력)'],[1,2],'ck')) + M(2, '<div class="lb">보내는 방법</div><div class="g" style="gap:20px"><span class="g"><span class="ck y">✓</span>알림톡 010-0000-0006</span><span class="g"><span class="ck y">✓</span>이메일 s06@sample.com</span></div>'), b('취소') + b('요청','p',3))),
-  A(1,'요청할 자료','1개 이상 선택. 기타 선택 시 1~100자 입력'),A(2,'보내는 방법',go('알림톡, 이메일로 서류 제출 링크 발송','sf-send')),A(3,'버튼 - 요청','회신대기(업종증빙요청)로 변경'), modal=True),
+  A(1,'요청할 자료','1개 이상 선택. 기타 선택 시 1~100자 입력'),A(2,'보내는 방법',go('알림톡, 이메일로 서류 제출 링크 발송','sf-submit')),A(3,'버튼 - 요청','회신대기(업종증빙요청)로 변경'), modal=True),
  SCR('biz-ins','보증보험 신청', biz('F',BA[1:],AF,SR,over=P_ins('F')), *INSA, A(4,'버튼 - 신청',go('보증보험 단계, 회신대기(동의대기)로 변경. 판매자에게 동의 안내 자동 발송','sf-agree'),'법인: 동의 없이 SGI에 바로 신청, 자동처리중(SGI심사중)으로 변경'), modal=True)],
  policyHtml='notes/policy-biz.html',
  questions=[*PQ('ok'),Q('거절 사유 목록','선택 항목은 **예시**임. 운영팀과 결정 필요'),Q('처리 권한','승인, 거절, 정산 변경을 **모든 담당자**에게 열지, 업무별로 나눌지 결정 필요')])
@@ -486,14 +486,12 @@ MSG = {'doc': ('계약서류 보충 안내', '<div>안녕하세요. 판매자A�
  'ins': ('보증보험 동의 안내', '<div>안녕하세요. 판매자J님 페이앱입니다.</div><div>보증보험 가입을 위해 SGI서울보증에서 조회동의가 필요합니다.</div><div>· 보증금액: 5,000만 원<br>· 보증기간: 2년</div><div>1. 아래 버튼으로 SGI서울보증 접속<br>2. [보험계약체결용 필수동의]에서 개인용 또는 개인사업자용 선택<br>3. 모두 동의 후 인증<br>4. 동의를 마친 뒤 동의완료 누르기</div><div>이후 SGI서울보증의 안내에 따라 전자서명과 보험료 납부를 진행해 주세요. (1~2일 소요)<br>보증보험 가입이 완료되면 정산이 가능합니다.</div>')}
 def talkm(k, *btn): return f'<div class="fit"><div class="talk"><div class="sub" style="margin-bottom:6px;color:var(--ink)">페이앱</div><div class="bub"><div class="bh">알림톡 도착</div>' + M(1, f'<b>[페이앱] {MSG[k][0]}</b>{MSG[k][1]}{CALL}', 'div', 'bt') + '<div style="height:12px"></div>'.join(M(i+2, t, 'div', 'bb') for i, t in enumerate(btn)) + '</div></div></div>'
 def mailm(k): return f'<div class="fit"><div class="mail"><div class="mb"><div class="sub">보낸 사람: 페이앱 · 받는 사람: s01@sample.com</div>' + M(1, f'<h1 style="font-size:20px;line-height:28px">[페이앱] {MSG[k][0]}</h1><div style="display:grid;gap:12px;margin-top:12px">{MSG[k][1]}{CALL}</div>') + M(2, '서류 제출하기', 'div', 'big') + '</div></div></div>'
-f_send = sheet('sf-send','안내 발송','서류 제출 안내','판매자 상세 > 서류 재요청, 업종증빙 요청 > 판매자에게 발송','bell',
- [SCR('mail','이메일', mailm('doc'),CS(1,'본문',[('서류 재요청',None),('업종증빙 요청','mail-ev')],'알림톡과 같은 내용'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지 열림','sf-submit')),fit=960), SCR('mail-ev','업종증빙', mailm('ev'),fit=960,of='mail')],
- [SCR('talk','알림톡', talkm('doc','서류 제출하기'),CS(1,'본문',[('서류 재요청',None),('업종증빙 요청','talk-ev')],'담당자가 고른 서류와 사유 모두 표시'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지 열림. 로그인 불필요','sf-submit')),fit=390), SCR('talk-ev','업종증빙', talkm('ev','서류 제출하기'),fit=390,of='talk')])
 f_agr = sheet('sf-agree','보증보험 동의','보증보험 동의 안내','판매자 상세 > 보증보험 신청 > 판매자에게 발송','shield',None,[
  SCR('agr','알림톡', talkm('ins','SGI 동의하러 가기','동의완료'),A(1,'본문','보증보험 신청 시 자동 발송. 입력한 보증금액, 보증기간 표시'),A(2,'버튼 - SGI 동의하러 가기','SGI서울보증 조회동의 화면 열림','메뉴: 보험계약체결용 필수동의 > 개인용 또는 개인사업자용'),A(3,'버튼 - 동의완료','SGI 동의 후 클릭'),fit=390),
  SCR('agrok','동의완료', res('✓','','동의완료가 접수되었습니다.'),A(1,'문구',go('SGI에 신청서 자동 발송, 자동처리중(SGI심사중)으로 변경','sd-ins','ins-sgi')),A(2,'버튼 - 팬톡 문의','팬톡 상담 열림'),fit=390)],
  policyHtml='notes/policy-agree.html')
-f_sub = sheet('sf-submit','서류 제출','서류 제출','알림톡·이메일 > 서류 제출하기','phone',None,[
+f_sub = sheet('sf-submit','서류 제출','서류 제출','판매자 상세 > 서류 재요청, 업종증빙 요청 > 판매자에게 발송','phone',[SCR('mail','이메일', mailm('doc'),CS(1,'본문',[('서류 재요청',None),('업종증빙 요청','mail-ev')],'알림톡과 같은 내용'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지 열림','sf-submit','one')),fit=960), SCR('mail-ev','업종증빙', mailm('ev'),fit=960,of='mail')],[
+ SCR('talk','알림톡', talkm('doc','서류 제출하기'),CS(1,'본문',[('서류 재요청',None),('업종증빙 요청','talk-ev')],'담당자가 고른 서류와 사유 모두 표시'),A(2,'버튼 - 서류 제출하기',go('서류 제출 페이지 열림. 로그인 불필요','sf-submit','one')),fit=390), SCR('talk-ev','업종증빙', talkm('ev','서류 제출하기'),fit=390,of='talk'),
  SCR('one','서류 제출', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('통장 사본','예금주 확인 불가','통장사본_2.jpg')) + M(2, '제출', 'div', 'big')),CS(1,'요청 서류',[('단건 제출',None),('복수건 제출','many'),('업종증빙 제출','evid')],'요청한 서류와 사유 표시. 사진 촬영 또는 파일 선택','여러 건이면 서류별로 첨부'),A(2,'버튼 - 제출','요청한 서류를 모두 첨부해야 활성. 제출 시 자동처리중(AI서류검사), 업종증빙은 검토필요(업종확인)로 변경','실패 시 첨부한 파일 유지'),fit=390),
  SCR('many','복수건 제출', mob('<h1>서류를 다시 제출해 주세요</h1>' + M(1, card('신분증','뒷자리 가림 필요','신분증.jpg') + '<div style="height:12px"></div>' + card('통장 사본','예금주 확인 불가','')) + M(2, '제출', 'div', 'big off')),fit=390,of='one'),
  SCR('evid','업종증빙 제출', mob('<h1>업종 확인 자료를 제출해 주세요</h1>' + M(1, card('매장 사진','간판 또는 내부가 보이는 사진','') + '<div style="height:12px"></div><div class="card"><div><b>판매 페이지 주소</b><div style="color:var(--body)">홈페이지, 블로그, SNS</div></div><span class="inp ph" style="height:44px">https://</span></div>') + M(2, '제출', 'div', 'big off')),fit=390,of='one'),
@@ -506,14 +504,14 @@ exec(compile((R/'ui/cancel.py').read_text(encoding='utf-8'), 'cancel.py', 'exec'
 (R/'pages').mkdir(exist_ok=True); (R/'notes').mkdir(exist_ok=True)
 for f in list((R/'pages').glob('*')) + list((R/'notes').glob('*')): f.unlink()
 for k, h in P.items(): (R/f'pages/{k}.html').write_text(h, encoding='utf-8')
-CHG = '페이앱으로 보내기, 환급내역, 지출결의서 출력, 보증보험 증액필요·증권등록대기 추가'
+CHG = '취소승인 요청, 환급내역, 지출결의서 출력, 보증보험 증액필요·증권등록대기 추가'
 spec = dict(title='페이앱 운영센터 화면 기획', version='v1.2', date='2026-12-31', revisions=[dict(version='v1.2', date='2026-12-31', reason='운영팀 리뷰', changes=CHG, author='최수빈', reviewer='-'), dict(version='v1.1', date='2026-12-29', reason='-', changes='결제취소관리 추가', author='최수빈', reviewer='-'), dict(version='v1.0', date='2026-12-29', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
  dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title='판매자심사 흐름과 처리상태', kind='html', htmlFile='notes/ov-status.html', open=True), dict(title='결제취소 흐름과 상태', kind='html', htmlFile='notes/ov-cancel.html', open=True)])]),
  dict(id='sellers', divider=True, title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
  dict(id='detail', title='판매자상세', icon='layout-split', sheets=[d_info, d_doc, d_biz, d_ins, d_pay, d_memo]),
  dict(id='cancel', divider=True, title='결제취소관리', icon='link', sheets=[cq, cdp, crf]),
  dict(id='cdetail', title='결제취소상세', icon='layout-split', sheets=[c_pay, c_dep, c_memo]),
- dict(id='submit', divider=True, title='판매자화면', icon='phone', sheets=[f_send, f_sub, f_agr, f_pick])])
+ dict(id='submit', divider=True, title='판매자화면', icon='phone', sheets=[f_sub, f_agr, f_pick, f_short])])
 (R/'spec.json').write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding='utf-8')
 N = lambda n, t: (R/f'notes/{n}.html').write_text(t, encoding='utf-8')
 T = lambda h, rows: '<div class="table-wrap"><table><thead><tr>' + ''.join(f'<th>{x}</th>' for x in h) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in rows) + '</tbody></table></div>\n'
@@ -598,7 +596,7 @@ N('ov-status', '<p><img src="ui/ov-flow.png" alt="판매자심사 흐름: 진행
 # 정책 탭: 화면이나 디스크립션으로 알 수 있는 내용은 쓰지 않는다. 해당 탭에만 적용되는 기준만 쓴다
 N('policy-list', L(('개인정보 가림','목록: 이름, 전화번호, 이메일, 계좌번호 일부 가림<br>사업자 정보는 가리지 않음'),('보증보험 탭 대상','보증보험 단계 판매자<br>심사완료 중 가입, 증액, 갱신 업무가 있는 판매자'),('동시 처리','다른 담당자가 먼저 처리한 건은 처리하지 않고 최신 상태로 갱신')))
 N('policy-register', L(('등록 대상','우편 서류, 자동 접수되지 않은 유캔싸인·메일 서류'),('접수 우선순위','유캔싸인 발송 후라도 메일·우편 서류가 먼저 오면 그 서류로 진행')))
-N('policy-assign', L(('자동 지정 기준','사업자등록번호, 상호명, 전화번호, 이메일로 조회<br>1명이면 자동 지정, 없거나 2명 이상이면 판매자미확인'),('아직 가입하지 않은 판매자','미확인에 두면 이후 가입한 판매자와 자동 재비교')))
+N('policy-assign', L(('자동 지정 기준','사업자등록번호, 회사명, 전화번호, 이메일로 조회<br>1명이면 자동 지정, 없거나 2명 이상이면 판매자미확인'),('아직 가입하지 않은 판매자','미확인에 두면 이후 가입한 판매자와 자동 재비교')))
 N('policy-detail', L(('처음 여는 탭','서명대기·서류확인: 계약·서류<br>업종심사: 업종심사<br>보증보험: 보증보험<br>심사완료: 기본정보')))
 N('policy-doc', L(('검사결과 기준',V(('일치','서류 종류가 맞고, 읽은 값이 계약서·가입 정보와 모두 같음'),('정보불일치','읽은 값이 계약서·가입 정보와 다름'),('판독불가','흐림, 빛 반사, 잘림, 암호 파일로 읽지 못했거나 서류 종류를 알 수 없음'),('서류누락','필수 서류가 없음'))),('필수 서류',V(('사업자(법인)','계약서, 법인인감증명서, 사업자등록증, 법인 통장 사본'),('사업자(개인)','계약서, 사업자등록증, 신분증(앞/뒷면), 통장 사본'),('개인판매자','계약서, 신분증(앞/뒷면), 통장 사본'))),('자동 재요청','서류 종류나 명의가 명확히 다르면 자동 재요청<br>판독불가는 담당자가 먼저 확인')))
 N('policy-biz', L(('승인대기 기준','실물 상품을 파는 일반 상거래<br>사업자 정보가 가입 정보와 같음<br>가입할 때 적은 금액이 보증보험 필수 기준 이하 등'),('검토필요 기준','무형 상품, 성인 콘텐츠 등 위험 업종<br>판매 상품을 확인할 수 없음<br>가입할 때 적은 금액이 보증보험 필수 기준(건당 50만원 또는 월 매출 500만원) 초과 등')))
