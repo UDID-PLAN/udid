@@ -167,11 +167,11 @@ FLOW = [
  dict(name='보증보험 가입', steps=[F('신청하면 판매자에게 동의 안내를 자동 발송','sd-ins','d-ins',2),F('판매자가 SGI에서 동의한 뒤 동의완료를 누름','sf-agree','agr',3),F('시스템이 SGI에 신청서를 보내고 가입 여부 조회','sd-ins','ins-sgi',1),F('가입이 확인되면 증권등록대기로 자동 변경','sd-ins','ins-cert',2),F('증권등록처리하면 심사완료, 정산가능','sd-ins','cert-al',2),F('SGI가 거절하거나 판매자가 포기하면 거절','sd-ins','ins-rej',2)]),
  dict(name='이용 중 증액·갱신', steps=[F('기준초과·한도초과·만료예정·기간만료 판매자 확인','sd-ins','ins-need',1),F('필요하면 다시 신청하고 동의 안내부터 진행','sd-ins','insreq',3),F('갱신하지 않으면 미갱신 처리','sd-ins','norenew',2),F('정산을 막아야 하면 정산 변경','sd-pay','settle',4)]),
  dict(name='결제취소 매칭', steps=[F('판매자가 페이앱에서 취소 요청','cl-req','creq',6),F('입금이 들어오면 자동 매칭, 정하지 못하면 매칭대기','cl-dep','cdep',6),F('담당자가 후보를 선택하거나 검색해 매칭확정','cd-dep','cd-match',7)]),
- dict(name='취소승인 요청', steps=[F('매칭이 맞는지 일치항목 확인','cd-pay','cp-send',2),F('전송대기를 선택해 페이앱에 취소승인 요청','cl-req','creq',5),F('페이앱에서 승인하면 취소완료','cd-pay','cp-appr',1),F('전달되지 않은 건은 취소승인 재요청 또는 환급등록','cd-pay','cp-fail',2)]),
+ dict(name='취소건 전송', steps=[F('매칭이 맞는지 일치항목 확인','cd-pay','cp-send',2),F('전송대기를 선택해 페이앱으로 취소건 전송','cl-req','creq',5),F('페이앱에서 승인하면 취소완료','cd-pay','cp-appr',1),F('전송되지 않은 건은 취소건 재전송 또는 환급등록','cd-pay','cp-fail',2)]),
  dict(name='결제취소 판매자 확인', steps=[F('같은 금액 취소요청이 여러 건이면 판매자에게 알림톡 자동 발송','sf-pick','ptalk',1),F('판매자가 취소할 결제 선택','sf-pick','pick',2),F('24시간 동안 답이 없으면 담당자가 처리','cd-pay','cp-ask',1)]),
  dict(name='부족입금', steps=[F('부족금액을 판매자에게 자동 안내','sf-short','short',1),F('추가 입금이 들어오면 담당자가 매칭 처리','cd-pay','cp-short',3)]),
  dict(name='환급', steps=[F('초과입금은 취소완료 후 자동 등록','cl-ref','cref',5),F('그 외 환급은 담당자가 환급등록','cd-dep','refreg',6),F('지출결의서 출력','cl-ref','refslip',4),F('송금 후 선택환급완료','cl-ref','cref',3)]),
- dict(name='취소요청도 환급도 없는 입금', steps=[F('입금정보에서 환급없이 종료 선택','cd-dep','cd-match',3),F('사유 입력 후 종료','cd-dep','manual',2)])]
+ dict(name='취소요청도 환급도 없는 입금', steps=[F('입금정보에서 환급제외 선택','cd-dep','cd-match',3),F('사유 입력 후 매칭종료','cd-dep','manual',2)])]
 # 팬톡 개발안에는 있지만 페이앱 개발 검토가 정해지지 않은 항목
 # 페이앱에 요청할 것. 근거는 팬톡 PDF 13쪽 '남은 과제' 표에서 '기다리는 답'이 페이앱인 행
 def PQ(*ks): return [dict(k='페이앱 개발 확인 (팬톡자료)', v=['**요청:** ' + PR[k][0], '**쓰는 곳:** ' + PR[k][1], f'**근거:** 판매자 업무 기획 점검 13쪽 남은 과제 표, {PR[k][2]} 행']) for k in ks]
@@ -504,7 +504,7 @@ exec(compile((R/'ui/cancel.py').read_text(encoding='utf-8'), 'cancel.py', 'exec'
 (R/'pages').mkdir(exist_ok=True); (R/'notes').mkdir(exist_ok=True)
 for f in list((R/'pages').glob('*')) + list((R/'notes').glob('*')): f.unlink()
 for k, h in P.items(): (R/f'pages/{k}.html').write_text(h, encoding='utf-8')
-CHG = '취소승인 요청, 환급내역, 지출결의서 출력, 보증보험 증액필요·증권등록대기 추가'
+CHG = '취소건 전송, 환급내역, 지출결의서 출력, 보증보험 증액필요·증권등록대기 추가'
 spec = dict(title='페이앱 운영센터 화면 기획', version='v1.2', date='2026-12-31', revisions=[dict(version='v1.2', date='2026-12-31', reason='운영팀 리뷰', changes=CHG, author='최수빈', reviewer='-'), dict(version='v1.1', date='2026-12-29', reason='-', changes='결제취소관리 추가', author='최수빈', reviewer='-'), dict(version='v1.0', date='2026-12-29', reason='-', changes='최초 작성 (판매자통합관리)', author='최수빈', reviewer='-')], chapters=[
  dict(id='overview', title='개요', icon='book', sheets=[dict(id='ov-main', type='document', title='개요', sections=[dict(title='개정이력', kind='revisions', open=True)] + [dict(title='판매자심사 흐름과 처리상태', kind='html', htmlFile='notes/ov-status.html', open=True), dict(title='결제취소 흐름과 상태', kind='html', htmlFile='notes/ov-cancel.html', open=True)])]),
  dict(id='sellers', divider=True, title='판매자통합관리', icon='grid', sheets=[sh_list, sh_reg, sh_asg]),
